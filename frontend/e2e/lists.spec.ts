@@ -406,3 +406,70 @@ test('failed PJAX list request falls back to a full page and sorting recovers as
   }
   expect(states[1]).toEqual(states[0])
 })
+
+test('layout.listSearch (1.1.0): the settings checkbox keeps the column search open from the first paint, without the magnifier', async ({ page }) => {
+  const SETTINGS = 'index.php?module=ModernUI&parent=Settings&view=Index'
+  await open(page)
+  const previous = (await globalScope(page)).values['layout.listSearch']
+  // Before the shell (its loader blocked): only the skin and the tokens stylesheet decide whether the row is painted.
+  const firstPaint = async (): Promise<{ visible: boolean; variable: string }> => {
+    await page.route('**/modules/ModernUI/resources/loader.js*', (route) => route.abort())
+    try {
+      await page.goto(`${LIST}&modernui=on`)
+      await page.waitForLoadState('load')
+      return await page.evaluate(() => ({
+        visible: (document.querySelector('#listViewContent .searchRow')?.getBoundingClientRect().height ?? 0) > 0,
+        variable: getComputedStyle(document.documentElement).getPropertyValue('--mu-list-search').trim(),
+      }))
+    } finally {
+      await page.unroute('**/modules/ModernUI/resources/loader.js*')
+    }
+  }
+  try {
+    await patchGlobal(page, { 'layout.listSearch': null })
+    expect(await firstPaint()).toEqual({ visible: false, variable: '' })
+
+    await page.goto(`${SETTINGS}&mu=${String(Date.now())}#mu-appearance`)
+    await expect(page.locator('[data-mu-tab="appearance"][data-state="active"]')).toBeVisible()
+    const checkbox = page.locator('[data-mu-field="list-search"]')
+    await expect(checkbox).not.toBeChecked()
+    await checkbox.check()
+    if (shots !== '') {
+      mkdirSync(shots, { recursive: true })
+      await page.locator('[data-mu-field="list-search"]').locator('xpath=ancestor::section[1]').screenshot({ path: resolve(shots, 'list-search-setting.png') })
+    }
+    const saved = page.waitForResponse((response) => response.request().method() === 'POST' && (response.request().postData() ?? '').includes('mode=save'))
+    await page.locator('[data-mu-footer] [data-mu-action="save"]').click()
+    expect((await saved).status()).toBe(200)
+    await expect(page.locator('[data-mu-status].mu-text-success')).toBeVisible()
+    expect((await globalScope(page)).values['layout.listSearch']).toBe(true)
+    expect((await bootstrap(page))['layout']).toMatchObject({ listSearch: true })
+
+    expect(await firstPaint()).toEqual({ visible: true, variable: 'table-row' })
+
+    await open(page)
+    await expect(page.locator('html')).toHaveAttribute('data-mu-list-search', '')
+    await expect(page.locator('.mu-list-search')).toBeHidden()
+    const input = page.locator('.searchRow input.listSearchContributor:visible').first()
+    await expect(input).toBeVisible()
+    if (shots !== '') await page.screenshot({ path: resolve(shots, 'list-search-always.png') })
+    // Native search (List.js) still runs; after its AJAX replacement the row stays open.
+    await input.fill('MU110-no-such-record')
+    await input.press('Enter')
+    await expect(page.locator('.emptyRecordsDiv')).toBeVisible()
+    await settled(page)
+    await expect(page.locator('.searchRow input.listSearchContributor:visible').first()).toHaveValue('MU110-no-such-record')
+    await page.locator('[data-trigger="clearListSearch"]:visible').first().click()
+    await expect(page.locator('tr.listViewEntries').first()).toBeVisible()
+    await expect(page.locator('.searchRow input.listSearchContributor:visible').first()).toBeVisible()
+    await expect(page.locator('.mu-list-search')).toBeHidden()
+
+    // Standard view: v7 shows its own row as always, nothing of the theme is left.
+    await open(page, 'off')
+    await expect(page.locator('html')).not.toHaveAttribute('data-mu-list-search', '')
+    await expect(page.locator('.searchRow input.listSearchContributor:visible').first()).toBeVisible()
+  } finally {
+    await open(page)
+    await patchGlobal(page, { 'layout.listSearch': previous ?? null })
+  }
+})

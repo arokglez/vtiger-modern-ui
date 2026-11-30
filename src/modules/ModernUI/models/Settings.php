@@ -53,6 +53,8 @@ class ModernUI_Settings_Model {
 				// Modules whose list opens a record over the list (stage 09 prototype, docs/architecture.md A15). Empty by default:
 				// a record opens as the full page. The permanent module rail is gone on every screen since stage 11.
 				'layout.modules' => array('type' => 'modules', 'max' => 50, 'default' => array(), 'scopes' => array('global', 'role')),
+				// 1.1.0: the search row of lists is always open (no magnifier toggle). Off by default: the cloud keeps it closed.
+				'layout.listSearch' => array('type' => 'bool', 'default' => false, 'scopes' => array('global', 'role')),
 				'policy.userOverrides' => array('type' => 'keys', 'default' => array('locale', 'appearance.density', 'appearance.fontScale', 'navigation.compact', 'navigation.favorites'), 'scopes' => array('global')),
 				'locale.default' => array('type' => 'enum', 'values' => $locales, 'default' => 'auto', 'scopes' => array('global', 'role')),
 				'locale' => array('type' => 'enum', 'values' => $locales, 'default' => 'auto', 'scopes' => array('user')),

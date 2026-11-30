@@ -12,6 +12,7 @@ export const FIELD_KEYS = [
   'appearance.primaryColor', 'appearance.background', 'appearance.surface', 'appearance.density', 'appearance.fontScale',
   'appearance.font', 'branding.logo', 'branding.title', 'branding.noticeEnabled', 'branding.notice', 'navigation.groups', 'navigation.hidden',
   'navigation.favoritesEnabled', 'navigation.compact', 'navigation.favorites', 'user.standardView', 'user.selfEnabled',
+  'layout.listSearch',
 ] as const
 
 /** "navigation.groups[2].items[0].label.de-DE" → key "navigation.groups" and the rest of the path. */

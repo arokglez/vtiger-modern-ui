@@ -284,13 +284,16 @@ function adapters(value: unknown): readonly ActiveAdapter[] {
   })
 }
 
-/** Screens with the cloud layout (absent in answers of older modules: none). */
-function layout(value: unknown): { readonly modules: readonly string[] } {
+/** Screens with the cloud layout (absent in answers of older modules: none; listSearch before 1.1.0: off). */
+function layout(value: unknown): { readonly modules: readonly string[]; readonly listSearch: boolean } {
   if (value === undefined) {
-    return { modules: [] }
+    return { modules: [], listSearch: false }
   }
   const data = record(value, 'layout')
-  return { modules: stringList(data['modules'], 'layout.modules').map((name, index) => string(name, `layout.modules[${String(index)}]`, MODULE)) }
+  return {
+    modules: stringList(data['modules'], 'layout.modules').map((name, index) => string(name, `layout.modules[${String(index)}]`, MODULE)),
+    listSearch: data['listSearch'] === undefined ? false : boolean(data['listSearch'], 'layout.listSearch'),
+  }
 }
 
 /** The "result" of a Bootstrap answer. */

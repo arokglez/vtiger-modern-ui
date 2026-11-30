@@ -14,7 +14,12 @@ export interface ListTexts {
   rowActions: string
 }
 
-export function startLists(scope: IslandScope, texts: ListTexts): void {
+export interface ListOptions {
+  /** layout.listSearch: the search row stays open, the magnifier toggle is not shown. */
+  alwaysSearch: boolean
+}
+
+export function startLists(scope: IslandScope, texts: ListTexts, options: ListOptions = { alwaysSearch: false }): void {
   const html = document.documentElement
   const content = document.querySelector<HTMLElement>('#listViewContent.listViewPageDiv')
   const nav = document.querySelector('#page > nav.app-fixed-navbar')
@@ -122,6 +127,7 @@ export function startLists(scope: IslandScope, texts: ListTexts): void {
     })
   }
   scope.listen(search, 'click', () => {
+    if (options.alwaysSearch) return
     const open = !html.hasAttribute('data-mu-list-search')
     disclosure('search', search, open)
     if (open) content.querySelector<HTMLElement>('.searchRow input:not([type="hidden"]), .searchRow select')?.focus()
@@ -175,7 +181,7 @@ export function startLists(scope: IslandScope, texts: ListTexts): void {
     const name = active?.getAttribute('title') ?? active?.textContent.trim() ?? texts.filters
     if (label.textContent !== name) label.textContent = name
     filter.title = `${texts.filters}: ${name}`
-    search.hidden = content.querySelector('.searchRow') === null
+    search.hidden = options.alwaysSearch || content.querySelector('.searchRow') === null
 
     const tail = content.querySelector<HTMLElement>('#listview-actions')
     const bar = embedded ? tail?.querySelector<HTMLElement>(':scope > .row') ?? null : tail
@@ -255,8 +261,9 @@ export function startLists(scope: IslandScope, texts: ListTexts): void {
   scope.listen(window, 'resize', schedule, { passive: true })
   html.setAttribute('data-mu-lists', '')
   // Existing searches must remain visible after reload/Back, including filters restored from the server session.
+  // With layout.listSearch the row is open from the first paint (tokens stylesheet) and stays open.
   const searchParams = content.querySelector<HTMLInputElement>('#currentSearchParams')?.value ?? ''
-  if (searchParams !== '' && searchParams !== '[]' && searchParams !== '[[]]') disclosure('search', search, true)
+  if (options.alwaysSearch || (searchParams !== '' && searchParams !== '[]' && searchParams !== '[[]]')) disclosure('search', search, true)
   refresh()
   window.dispatchEvent(new Event('resize'))
   scope.onDispose(() => {

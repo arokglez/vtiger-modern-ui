@@ -155,7 +155,10 @@
       "sampleTabA": "Summary",
       "sampleTabB": "Details",
       "noticeHelp": "Beside the logo in the CRM and on sign-in and password recovery pages. The notice is visible to everyone, including before sign-in.",
-      "noticeShow": "Show the notice beside the logo"
+      "noticeShow": "Show the notice beside the logo",
+      "listsTitle": "Lists",
+      "listSearchShow": "Always show the column search",
+      "listSearchHelp": "The search row under the column headers is open at once, without the magnifier button."
     },
     "menu": {
       "roleOwn": "This role has a menu of its own.",
@@ -438,7 +441,8 @@
     "user_selfEnabled": "Trying the new interface",
     "adapters_disabled": "Switched-off adapters",
     "branding_noticeEnabled": "Show notice",
-    "branding_notice": "Notice text"
+    "branding_notice": "Notice text",
+    "layout_listSearch": "Column search always open"
   },
   "prefs": {
     "title": "My preferences of the new interface",

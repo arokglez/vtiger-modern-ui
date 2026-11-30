@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Appearance (docs/settings.md §4, docs/design.md §13.12): accent, background and panels in the safe light range,
- * density, text size, font, default language of the theme; for the common settings also the logo and the title of the
+ * density, text size, font, default language of the theme, the always open search row of lists (layout.listSearch, 1.1.0);
+ * for the common settings also the logo and the title of the
  * new interface (by default the branding of the CRM). Every change previews on this page at once (the editor applies
  * the tokens to the page) and in the small sample next to the fields, which stays in view while the form scrolls;
  * nothing is published before "Save".
@@ -139,6 +140,18 @@ const previewLogo = computed(() => logoUrl.value ?? companyLogo.value)
               <option value="auto">{{ t('editor.language.auto') }}</option>
               <option v-for="code in THEME_LOCALES" :key="code" :value="code">{{ t(`languages.${code}`) }}</option>
             </select>
+          </ScopedField>
+        </div>
+      </section>
+
+      <section class="mu-card">
+        <header class="mu-card__header"><h3 class="mu-card__title">{{ t('editor.appearance.listsTitle') }}</h3></header>
+        <div class="mu-card__body mu-card__body--rows">
+          <ScopedField v-slot="{ value, update, labelId }" :editor="editor" field="layout.listSearch" :problems="problems" :label="t('fields.layout_listSearch')" :help="t('editor.appearance.listSearchHelp')">
+            <label class="mu-check">
+              <input type="checkbox" :checked="value === true" :aria-labelledby="labelId" data-mu-field="list-search" @change="update(($event.target as HTMLInputElement).checked)" />
+              <span>{{ t('editor.appearance.listSearchShow') }}</span>
+            </label>
           </ScopedField>
         </div>
       </section>

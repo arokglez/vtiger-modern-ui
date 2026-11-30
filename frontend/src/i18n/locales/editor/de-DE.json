@@ -155,7 +155,10 @@
       "sampleTabA": "Übersicht",
       "sampleTabB": "Einzelheiten",
       "noticeHelp": "Beim Logo im CRM sowie auf den Anmelde- und Wiederherstellungsseiten. Der Hinweis ist für alle sichtbar, auch vor der Anmeldung.",
-      "noticeShow": "Hinweis beim Logo anzeigen"
+      "noticeShow": "Hinweis beim Logo anzeigen",
+      "listsTitle": "Listen",
+      "listSearchShow": "Spaltensuche immer anzeigen",
+      "listSearchHelp": "Die Suchzeile unter den Spaltenköpfen ist sofort geöffnet, ohne die Schaltfläche mit der Lupe."
     },
     "menu": {
       "roleOwn": "Diese Rolle hat ein eigenes Menü.",
@@ -438,7 +441,8 @@
     "user_selfEnabled": "Testet die neue Oberfläche",
     "adapters_disabled": "Ausgeschaltete Adapter",
     "branding_noticeEnabled": "Hinweis anzeigen",
-    "branding_notice": "Hinweistext"
+    "branding_notice": "Hinweistext",
+    "layout_listSearch": "Spaltensuche immer geöffnet"
   },
   "prefs": {
     "title": "Meine Einstellungen der neuen Oberfläche",

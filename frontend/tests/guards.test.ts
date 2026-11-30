@@ -99,6 +99,19 @@ describe('runtime checks of the Bootstrap answer', () => {
     expect(codeOf(() => parseBootstrap(null))).toBe('MU_BAD_RESPONSE result')
   })
 
+  it('read layout.listSearch (1.1.0): absent in older answers means closed, only a bool is accepted', () => {
+    expect(parseBootstrap(sample()).layout).toEqual({ modules: [], listSearch: false })
+    const on = sample()
+    on['layout'] = { modules: ['Accounts'], listSearch: true }
+    expect(parseBootstrap(on).layout).toEqual({ modules: ['Accounts'], listSearch: true })
+    const older = sample()
+    older['layout'] = { modules: [] }
+    expect(parseBootstrap(older).layout.listSearch).toBe(false)
+    const wrong = sample()
+    wrong['layout'] = { modules: [], listSearch: 'yes' }
+    expect(codeOf(() => parseBootstrap(wrong))).toContain('layout.listSearch')
+  })
+
   it('map error answers to known codes', () => {
     expect(errorCodeOf({ success: false, error: { code: 'MU_CONFLICT' } })).toBe('MU_CONFLICT')
     // A refusal of the core (permission, CSRF, Referer) has a message instead of a MU_ code.

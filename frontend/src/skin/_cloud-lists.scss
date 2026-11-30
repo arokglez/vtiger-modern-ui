@@ -225,7 +225,9 @@ $embedded: '#{$list}:has(#listview-actions > .row ~ * #table-content)';
     }
   }
 
-  &:not([data-mu-list-search]) #listViewContent .searchRow { display: none; }
+  // layout.listSearch: the tokens stylesheet (render-blocking) sets --mu-list-search: table-row, so the row is open from the
+  // first paint and the table does not move when the adapter starts; the adapter then keeps data-mu-list-search.
+  &:not([data-mu-list-search]) #listViewContent .searchRow { display: var(--mu-list-search, none); }
 
   // The original sidebar becomes the disclosure panel. .hide reflects the unrelated v7 leftpanelhide preference:
   // disclosure has its own state, without writing that preference or triggering the v7 sidebar toggle.

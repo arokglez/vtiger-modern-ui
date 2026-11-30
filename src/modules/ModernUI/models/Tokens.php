@@ -115,6 +115,8 @@ class ModernUI_Tokens_Model {
 	 * space of the favorites bar above the v7 header is reserved by the render-blocking stylesheet, so the header and
 	 * the page do not move when the island mounts. The bar is shown when favorites are enabled and the user has
 	 * favorites or may add them; the shell sets the same variable inline from the menu it really mounted.
+	 * With layout.listSearch the search row of lists is shown from the first paint (skin/_cloud-lists.scss reads
+	 * --mu-list-search instead of hiding the row until the magnifier opens it).
 	 * @param array $values effective settings
 	 * @return array
 	 */
@@ -122,7 +124,20 @@ class ModernUI_Tokens_Model {
 		$enabled = !isset($values['navigation.favoritesEnabled']) || $values['navigation.favoritesEnabled'];
 		$favorites = isset($values['navigation.favorites']) && is_array($values['navigation.favorites']) ? $values['navigation.favorites'] : array();
 		$canEdit = in_array('navigation.favorites', ModernUI_Settings_Model::allowedUserKeys($values), true);
-		return array('favorites-bar' => $enabled && ($favorites || $canEdit) ? self::FAVORITES_BAR : '0px');
+		$layout = array('favorites-bar' => $enabled && ($favorites || $canEdit) ? self::FAVORITES_BAR : '0px');
+		if (self::listSearch($values)) {
+			$layout['list-search'] = 'table-row';
+		}
+		return $layout;
+	}
+
+	/**
+	 * Whether the search row of lists is always open (settings key layout.listSearch).
+	 * @param array $values effective settings
+	 * @return bool
+	 */
+	public static function listSearch(array $values) {
+		return isset($values['layout.listSearch']) && $values['layout.listSearch'] === true;
 	}
 
 	/**

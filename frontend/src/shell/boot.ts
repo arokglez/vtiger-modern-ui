@@ -323,7 +323,7 @@ export async function boot(): Promise<void> {
         startLists(lists, {
           filters: i18n.global.t('lists.filters'), search: i18n.global.t('lists.search'),
           more: i18n.global.t('lists.more'), close: i18n.global.t('lists.close'), rowActions: i18n.global.t('lists.rowActions'),
-        })
+        }, { alwaysSearch: data.layout.listSearch })
       }
       html.classList.add(READY_CLASS)
       rememberCrmPage()

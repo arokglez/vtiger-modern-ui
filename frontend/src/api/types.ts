@@ -140,8 +140,11 @@ export interface Bootstrap {
   readonly branding: Branding
   readonly menu: Menu
   readonly adapters: readonly ActiveAdapter[]
-  /** Screens with the cloud layout (docs/architecture.md A15): modules whose list opens a record over the list. */
-  readonly layout: { readonly modules: readonly string[] }
+  /**
+   * Screens with the cloud layout (docs/architecture.md A15): modules whose list opens a record over the list; listSearch —
+   * the search row of lists is always open (layout.listSearch, 1.1.0).
+   */
+  readonly layout: { readonly modules: readonly string[]; readonly listSearch: boolean }
   readonly personal: {
     readonly values: Readonly<Record<string, unknown>>
     readonly allowed: readonly string[]

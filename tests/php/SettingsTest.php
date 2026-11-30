@@ -197,3 +197,22 @@ test('settings: layout.modules (stage 09) — module names, common and role sett
 	$defaults = ModernUI_Settings_Model::defaults();
 	assert_same(array(), $defaults['layout.modules'], 'off by default');
 });
+
+test('settings: layout.listSearch (1.1.0) — bool, common and role settings, not personal; a role overrides the common value', function () {
+	$defaults = ModernUI_Settings_Model::defaults();
+	assert_same(false, $defaults['layout.listSearch'], 'closed by default, as in the cloud');
+	$checked = ModernUI_Settings_Model::validate('global', array('layout.listSearch' => true));
+	assert_same(array(), $checked['errors']);
+	assert_same(true, $checked['values']['layout.listSearch'], 'common settings may set it');
+	$role = ModernUI_Settings_Model::validate('role', array('layout.listSearch' => false));
+	assert_same(false, $role['values']['layout.listSearch'], 'a role profile may set it');
+	$user = ModernUI_Settings_Model::validate('user', array('layout.listSearch' => true));
+	assert_true(!isset($user['values']['layout.listSearch']), 'not a personal key');
+	$invalid = ModernUI_Settings_Model::validate('global', array('layout.listSearch' => 'yes'));
+	assert_true(!isset($invalid['values']['layout.listSearch']) && $invalid['errors'] !== array(), 'only a bool');
+	assert_same(false, ModernUI_Settings_Model::merge(array('layout.listSearch' => true), array('layout.listSearch' => false), array())['layout.listSearch'],
+		'the role profile wins');
+	$flat = ModernUI_Settings_Model::flatten(ModernUI_Settings_Model::nest(array('layout.modules' => array('Accounts'), 'layout.listSearch' => true)));
+	ksort($flat);
+	assert_same(array('layout.listSearch' => true, 'layout.modules' => array('Accounts')), $flat, 'nests beside layout.modules');
+});

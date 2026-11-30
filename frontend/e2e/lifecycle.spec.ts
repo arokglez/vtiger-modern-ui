@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import { cleanUserCredentials, crmUrl, isClean, repoRoot, reportDir, target } from './env'
 import { bootstrap, clearPersonal, editorData, post, saveGlobal, savePersonal } from './settings-api'
-import { importModuleZip, isolateNetwork, MODULE_IMPORT, setModuleActive, SETTINGS_FORMS, signIn, themeOnPage, waitForShell } from './support'
+import { importModuleZip, isolateNetwork, MODULE_IMPORT, setModuleActive, SETTINGS, SETTINGS_FORMS, signIn, themeOnPage, waitForShell } from './support'
 import { captureLifecycleProfile } from './lifecycle-profile'
 import { deleteSynthetic, token } from './records-support'
 
@@ -149,8 +149,15 @@ test('ZIP lifecycle preserves every scope, fails safe and recovers without chang
       const data = await bootstrap(user)
       expect(data['locale']).toMatchObject({ effective: 'de-DE', source: 'personal' })
       expect((data['menu'] as { favorites: { id: string }[] }).favorites.map((item) => item.id)).toEqual(['m:Accounts', 'm:Contacts'])
+      // Keys newer than the previous ZIP need no migration: their default lives in the code, the stored documents stay
+      // exact, the editor shows the new field (layout.listSearch, 1.1.0) and the runtime gets the default.
+      expect((await editorData(page))['defaults']).toMatchObject({ 'layout.listSearch': false })
+      expect(data['layout']).toMatchObject({ listSearch: false })
+      await page.goto(`${SETTINGS}&mu=${String(Date.now())}#mu-appearance`)
+      await expect(page.locator('[data-mu-field="list-search"]')).toBeVisible()
+      await expect(page.locator('[data-mu-field="list-search"]')).not.toBeChecked()
       await captureLifecycleProfile(user, 'upgraded-restricted', false)
-      steps.push('0.6.0 → candidate: exact scope documents, personal language/favorites/menu kept; registration idempotent')
+      steps.push('0.6.0 → candidate: exact scope documents, personal language/favorites/menu kept, new keys shown with defaults; registration idempotent')
     })
     await test.step('interruption and real migration lock failure stay in the ordinary UI', async () => {
       expect(probe('event', 'module.preupdate')).toMatchObject({ active: false, reason: 'MU_RECOVERY_REQUIRED', links: [], updating: true })

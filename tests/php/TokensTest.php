@@ -101,3 +101,14 @@ test('layout.modules (stage 09): names validated again, unique; no layout rules 
 	assert_same(array(), ModernUI_Tokens_Model::layoutModules(array()), 'none by default');
 	assert_true(!method_exists('ModernUI_Tokens_Model', 'layoutCss'), 'the rail is gone for every module in the skin, not per module');
 });
+test('layout.listSearch (1.1.0): the search row of lists is open from the first paint only when the setting is on', function () {
+	$defaults = ModernUI_Settings_Model::defaults();
+	assert_true(!ModernUI_Tokens_Model::listSearch($defaults), 'off by default');
+	assert_true(!array_key_exists('list-search', ModernUI_Tokens_Model::layout($defaults)), 'no variable: the skin hides the row');
+	$on = array_merge($defaults, array('layout.listSearch' => true));
+	assert_true(ModernUI_Tokens_Model::listSearch($on), 'on');
+	assert_same('table-row', ModernUI_Tokens_Model::layout($on)['list-search']);
+	$css = ModernUI_Tokens_Model::css(array_merge(ModernUI_Tokens_Model::forAppearance(array()), ModernUI_Tokens_Model::layout($on)));
+	assert_true(strpos($css, '--mu-list-search:table-row') !== false, 'in the render-blocking stylesheet');
+	assert_true(!ModernUI_Tokens_Model::listSearch(array('layout.listSearch' => 'true')), 'only a real bool');
+});
