@@ -1,5 +1,5 @@
 /** Stage 13: native Detail contracts in the cloud window, real inline/related writes, navigation and failure boundaries. */
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { cleanUserCredentials, crmUrl, isClean } from './env'
 import { bootstrap, clearPersonal, globalScope, patchGlobal, savePersonal } from './settings-api'
 import { deleteSynthetic, fillMandatory, payload, pickInPopup, settle, token } from './records-support'
@@ -401,6 +401,133 @@ test('header buttons of DETAILVIEWBASIC links stay in the header, fold from the 
       await page.locator('.mu-cloud-record .mu-record-context-toggle').click()
       expect((await headerState(page)).tag, where).toBe(false)
       if (overlay) await page.locator('.mu-record-back').click()
+    }
+  }
+})
+
+async function tagCloud(page: Page, form: Record<string, string>): Promise<{ result?: { new?: Record<string, unknown>; deleted?: unknown[] } }> {
+  const response = await page.request.post('index.php', {
+    form: { module: 'Accounts', action: 'TagCloud', ...form, __vtrftk: await token(page) },
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+  })
+  expect(response.ok()).toBe(true)
+  const text = (await response.text()).trim()
+  return text === '' ? {} : JSON.parse(text) as { result?: { new?: Record<string, unknown> } }
+}
+
+// The tags open with the header fields (ⓘ) but lie outside the header block's header: the native tag controls must
+// receive the real click (a pointerdown used to close the panel first), and the dialogs they open belong to the panel.
+test('tags in the header fields panel: delete, all tags, add/remove in the native dialog, Escape and outside click', async ({ page }) => {
+  test.setTimeout(240_000)
+  const run = Date.now().toString(36)
+  const tags = new Set<string>()
+  const tagRequest = (request: Request, mode: string): boolean => {
+    const data = new Map(payload(request))
+    return data.get('action') === 'TagCloud' && data.get('mode') === mode
+  }
+  try {
+    for (const overlay of [false, true]) {
+      const where = overlay ? 'overlay' : 'full page'
+      await page.goto('index.php?module=Accounts&view=List&modernui=on')
+      // Five synthetic private tags: the header shows three, the rest is behind "N more".
+      const names = [1, 2, 3, 4, 5].map((n) => `MU13-${run} ${overlay ? 'O' : 'F'}${String(n)}`)
+      const created = await tagCloud(page, {
+        mode: 'saveTags', record: id, newTagType: 'private',
+        ...Object.fromEntries(names.map((name, index) => [`tagsList[new][${String(index)}]`, name])),
+      })
+      for (const tag of Object.keys(created.result?.new ?? {})) tags.add(tag)
+      expect(Object.keys(created.result?.new ?? {}), where).toHaveLength(5)
+      if (overlay) {
+        await openCloudRecord(page, 'Accounts', id, search)
+      } else {
+        await page.goto(`index.php?module=Accounts&view=Detail&record=${id}&modernui=on`)
+        await waitForShell(page)
+        await settle(page)
+      }
+      const record = page.locator('.mu-cloud-record')
+      const list = record.locator('.detailTagList')
+      const toggle = record.locator('.mu-record-context-toggle')
+      await toggle.click()
+      await expect(record, where).toHaveClass(/mu-record-context-open/)
+      await expect(list.locator('.tag'), where).toHaveCount(3)
+      await expect(list.locator('.moreTags .tagMoreCount'), where).toHaveText('2')
+
+      // ✕ sends the native delete, the tag leaves the header, the next one moves in and the panel stays open.
+      const first = list.locator('.tag').first()
+      const removed = await first.getAttribute('data-id') ?? ''
+      const removedName = (await first.locator('.tagLabel').innerText()).trim()
+      const deleted = page.waitForRequest((request) => tagRequest(request, 'delete'), { timeout: 10_000 })
+      await first.locator('.deleteTag').click()
+      expect(new Map(payload(await deleted)).get('tag_id'), where).toBe(removed)
+      await expect(list.locator(`.tag[data-id="${removed}"]`), where).toHaveCount(0)
+      await expect(list.locator('.tag'), where).toHaveCount(3)
+      await expect(list.locator('.moreTags .tagMoreCount'), where).toHaveText('1')
+      await expect(record, `${where}: open after ✕`).toHaveClass(/mu-record-context-open/)
+      await expect(record.locator('#addTagTriggerer'), where).toBeVisible()
+
+      // Escape in the tags closes the panel only, not the record window.
+      await list.locator('.moreTags').focus()
+      await page.keyboard.press('Escape')
+      await expect(record, `${where}: Escape`).not.toHaveClass(/mu-record-context-open/)
+      await expect(record.locator('#addTagTriggerer'), where).toBeHidden()
+      if (overlay) await expect(page.locator('html')).toHaveAttribute('data-mu-record', id)
+
+      // "N more" opens the native dialog of all tags; closing it leaves the panel open.
+      await toggle.click()
+      await list.locator('.moreTags').click()
+      const all = page.locator('.myModal .modal-body.detailShowAllModal')
+      await expect(all, `${where}: all tags`).toBeVisible()
+      for (const name of names.filter((item) => item !== removedName)) await expect(all, where).toContainText(name)
+      // The core's dialogs share .myModal, and Bootstrap hides it ~150 ms before hidden.bs.modal (after the backdrop):
+      // the next dialog may open only after that event, or the late event closes it. A person is never that fast.
+      const closed = page.evaluate(() => new Promise<void>((resolve) => {
+        const host = window as unknown as { jQuery: (selector: string) => { one: (event: string, handler: () => void) => void } }
+        host.jQuery('.myModal').one('hidden.bs.modal', () => { resolve() })
+      }))
+      await page.locator('.myModal .modal-header .close').click()
+      await closed
+      await expect(record, `${where}: open after all tags`).toHaveClass(/mu-record-context-open/)
+
+      // "Add tag" opens the native MassTag dialog: remove one current tag, create one, save.
+      await record.locator('#addTagTriggerer').click()
+      const dialog = page.locator('.myModal form.detailShowAllModal')
+      await expect(dialog, `${where}: MassTag`).toBeVisible()
+      const current = dialog.locator('.currentTag .tag').first()
+      const dropped = await current.getAttribute('data-id') ?? ''
+      await current.locator('.deleteTag').click()
+      const added = `MU13-${run} ${overlay ? 'O' : 'F'}new`
+      await dialog.locator('input[name="createNewTag"]').fill(added)
+      const saved = page.waitForResponse((response) => tagRequest(response.request(), 'saveTags'), { timeout: 10_000 })
+      await dialog.locator('button[name="saveButton"]').click()
+      const result = (await (await saved).json() as { result: { new?: Record<string, unknown>; deleted?: unknown[] } }).result
+      for (const tag of Object.keys(result.new ?? {})) tags.add(tag)
+      expect(Object.keys(result.new ?? {}), where).toHaveLength(1)
+      expect((result.deleted ?? []).map(String), where).toContain(dropped)
+      await expect(page.locator('.myModal'), where).toBeHidden()
+      await expect(list.locator(`.tag[data-id="${dropped}"]`), `${where}: removed in the dialog`).toHaveCount(0)
+      await expect(record, `${where}: open after the dialog`).toHaveClass(/mu-record-context-open/)
+
+      // Any other place still closes the panel.
+      await record.locator('td.fieldLabel').filter({ visible: true }).first().click()
+      await expect(record, `${where}: outside click`).not.toHaveClass(/mu-record-context-open/)
+      if (overlay) await page.locator('.mu-record-back').click()
+
+      // The server keeps the result: after a reload the record has the four remaining tags of this round.
+      await page.goto(`index.php?module=Accounts&view=Detail&record=${id}&modernui=on`)
+      await waitForShell(page)
+      const server = await page.locator('.mu-cloud-record .viewAllTagsContainer .currentTag .tag')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-id') ?? ''))
+      expect(server, where).not.toContain(removed)
+      expect(server, where).not.toContain(dropped)
+      expect(server.filter((tag) => tags.has(tag)), where).toHaveLength(4)
+      for (const tag of server.filter((item) => tags.has(item))) await tagCloud(page, { mode: 'delete', record: id, tag_id: tag })
+    }
+  } finally {
+    // Only the scenario's own tags: unlink from the synthetic record, then remove the tag itself (native modes).
+    await page.goto('index.php?module=Accounts&view=List&modernui=on')
+    for (const tag of tags) {
+      await tagCloud(page, { mode: 'delete', record: id, tag_id: tag })
+      await tagCloud(page, { mode: 'remove', tag_id: tag })
     }
   }
 })

@@ -82,16 +82,33 @@ export function presentRecord(scope: IslandScope, root: HTMLElement, texts: Reco
     resize.observe(header)
     scope.onDispose(() => { resize.disconnect() })
     scope.onDispose(() => { actions(false) })
+    // The record's tags open with the header fields (ⓘ) but lie outside the header: in the header block of the record
+    // window, after the header in a `.row > .col-*` on a full page (skin _cloud-records.scss). A pointerdown there must
+    // not close the panel, or the tag is hidden before its native click (Vtiger_Detail_Js.registerTagEvents) arrives.
+    // The dialogs and popovers those controls open (MassTag, all tags, tag edit) are part of the panel as well.
+    const tags = Array.from(root.querySelectorAll<HTMLElement>(
+      '.detailview-header-block > .tagContainer, .detailview-header-block > .row > [class*="col-"] > .tagContainer',
+    ))
+    const inContext = (target: Element): boolean => {
+      if (tags.some((container) => container.contains(target))) return true
+      const layer = target.closest('.modal, .popover')
+      return layer !== null && !layer.contains(root)
+    }
     scope.listen(document, 'pointerdown', (event: Event) => {
-      if (event.target instanceof Node && !header.contains(event.target)) { actions(false); context(false) }
+      const target = event.target
+      if (!(target instanceof Element) || header.contains(target)) return
+      actions(false)
+      if (!inContext(target)) context(false)
     })
-    scope.listen(header, 'keydown', (event: Event) => {
+    const escape = (event: Event): void => {
       if ((event as KeyboardEvent).key === 'Escape' && (actionsOpen.value || contextOpen.value)) {
         event.preventDefault(); event.stopPropagation()
         actions(false); context(false)
         header.querySelector<HTMLElement>('.mu-record-actions-toggle')?.focus()
       }
-    })
+    }
+    scope.listen(header, 'keydown', escape)
+    for (const container of tags) scope.listen(container, 'keydown', escape)
     scope.onDispose(() => { app.unmount(); controls.remove() })
   }
   if (header !== null && close !== undefined) {

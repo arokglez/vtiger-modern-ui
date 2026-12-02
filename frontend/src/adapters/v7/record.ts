@@ -264,6 +264,13 @@ export function startCloudDetail(module: string, container: unknown, failed: (er
   method(detail, 'setModuleName')(module)
   method(detail, 'setContentHolder')(find(holder, '.details'))
   method(detail, 'setDetailViewContainer')(holder)
+  // A full page initialises the controller's components (application.js); Detail.js asks for its Vtiger_Tag_Js after
+  // a tag change (postTagDeleteActions, post.MassTag.save) and stops halfway without it. The list controller has
+  // registered the document-wide tag events already, so the record gets the component without registering them again.
+  const tagClass = global('Vtiger_Tag_Js')
+  if (typeof tagClass === 'function' && isRecord(detail) && detail['_componentInstances'] === undefined) {
+    detail['_componentInstances'] = { Vtiger_Tag_Js: Reflect.construct(tagClass, []) as unknown }
+  }
   // The core has one page-overlay container. Its related-row preview/edit would replace the parent card and its
   // controller in place. Open these native URLs separately, keeping the parent, its tab and the underlying list alive.
   // Business row actions (unlink, check boxes, reference popups) still go to their original handlers.
