@@ -271,6 +271,7 @@ function removeMarkers(): void {
  * Used after "switch to the standard view".
  */
 export function teardown(): void {
+  const build = document.documentElement.dataset['muBuild'] ?? ''
   stopHeader()
   stopRecordOverlay()
   stopAdapters()
@@ -284,6 +285,12 @@ export function teardown(): void {
       || href.includes('module=ModernUI&action=Tokens')) {
       link.remove()
     }
+  }
+  if (document.querySelector('script[data-mu-standard-menu]') === null) {
+    const script = document.createElement('script')
+    script.dataset['muStandardMenu'] = ''
+    script.src = 'layouts/v7/modules/ModernUI/resources/standard-menu.js?b=' + encodeURIComponent(build)
+    document.head.append(script)
   }
 }
 

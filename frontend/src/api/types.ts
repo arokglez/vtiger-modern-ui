@@ -10,7 +10,7 @@ export type SystemItemId = (typeof SYSTEM_ITEM_IDS)[number]
 
 export type SystemItem =
   | { readonly id: SystemItemId; readonly kind: 'link'; readonly url: string }
-  | { readonly id: SystemItemId; readonly kind: 'action'; readonly action: 'standardView' }
+  | { readonly id: SystemItemId; readonly kind: 'action'; readonly action: 'standardView' | 'sessionView' }
 
 export type ThemeMode = 'off' | 'pilot' | 'all'
 export type Density = 'comfortable' | 'standard' | 'compact'

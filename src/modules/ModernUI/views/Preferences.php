@@ -92,7 +92,7 @@ class ModernUI_Preferences_View extends Vtiger_Basic_View {
 			$viewer->assign('MU_FONT_SCALES', array('90', '100', '110', '125'));
 			$viewer->assign('MU_HAS_PERSONAL', $context['settings']['user']['revision'] > 0);
 		}
-		$viewer->assign('MU_LOCALES', array('auto', 'ru-RU', 'en-US', 'de-DE'));
+		$viewer->assign('MU_LOCALES', ModernUI_Locale_Model::choices());
 		// The editor of the preferences (Vue) above the server form; "editor=off" or no JavaScript: the form alone.
 		$tags = ModernUI_Assets_Model::entryTags(ModernUI_Assets_Model::ENTRY_PREFERENCES);
 		$editorOff = $request->get('editor') === 'off';

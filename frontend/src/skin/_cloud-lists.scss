@@ -380,7 +380,8 @@ $embedded: '#{$list}:has(#listview-actions > .row ~ * #table-content)';
     [data-mu-list-add] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
     .mu-list-more {
       width: 27px;
-      height: 34px;
+      align-self: stretch;
+      height: auto;
       padding: 0;
       border-left: 1px solid rgba(255, 255, 255, .25);
       border-radius: 0 tok(radius-sm) tok(radius-sm) 0;

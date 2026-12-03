@@ -2,7 +2,7 @@
  * Runtime checks of server answers (docs/dependencies.md §5): no `as Bootstrap`, every field is verified.
  * A mismatch throws ApiError('MU_BAD_RESPONSE') with the path of the offending field; the island is not mounted.
  */
-import { isThemeLocale, type LocaleSource } from '../i18n/locale'
+import { isThemeLocale, THEME_LOCALES, type LocaleSource } from '../i18n/locale'
 import { isMenuIcon } from '../menu/icons'
 import {
   ERROR_CODES,
@@ -99,7 +99,7 @@ function systemItem(value: unknown, path: string): SystemItem {
   const item = record(value, path)
   const id: SystemItemId = oneOf(item['id'], SYSTEM_ITEM_IDS, `${path}.id`)
   if (item['action'] !== undefined) {
-    return { id, kind: 'action', action: oneOf(item['action'], ['standardView'] as const, `${path}.action`) }
+    return { id, kind: 'action', action: oneOf(item['action'], ['standardView', 'sessionView'] as const, `${path}.action`) }
   }
   return { id, kind: 'link', url: string(item['url'], `${path}.url`, CRM_URL) }
 }
@@ -321,7 +321,7 @@ export function parseBootstrap(value: unknown): Bootstrap {
     locale: {
       effective,
       source: oneOf(locale['source'], LOCALE_SOURCES, 'locale.source'),
-      default: oneOf(locale['default'], ['auto', 'ru-RU', 'en-US', 'de-DE'] as const, 'locale.default'),
+      default: oneOf(locale['default'], ['auto', ...THEME_LOCALES] as const, 'locale.default'),
     },
     theme: {
       active: boolean(theme['active'], 'theme.active'),

@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page, type Request } from '@playwright/test'
 import { cleanUserCredentials, crmUrl, isClean, reportDir } from './env'
-import { bootstrap, clearPersonal, globalScope, patchGlobal, savePersonal } from './settings-api'
+import { bootstrap, clearPersonal, globalScope, menuModules, patchGlobal, saveGlobal, savePersonal } from './settings-api'
 import { isolateNetwork, openListFilters, openListSearch, signIn, waitForShell } from './support'
 
 const LIST = 'index.php?module=Accounts&view=List&app=MARKETING&page=1'
@@ -54,6 +54,119 @@ async function geometry(page: Page): Promise<Record<string, number[]>> {
     return result
   })
 }
+
+test('eligible native module lists keep their split, single Create or native toolbar for both profiles', async ({ browser, page }) => {
+  test.skip(!isClean, 'Uses the restricted fixture account')
+  test.setTimeout(360_000)
+  await page.goto(LIST)
+  const original = await globalScope(page)
+  const context = await browser.newContext({ baseURL: crmUrl(), storageState: { cookies: [], origins: [] } })
+  await isolateNetwork(context)
+  try {
+    await patchGlobal(page, { 'theme.mode': 'all' })
+    const restricted = await context.newPage()
+    await signIn(restricted, cleanUserCredentials('limited'))
+    for (const [current, role] of [[page, 'admin'], [restricted, 'ordinary']] as const) {
+      await current.goto(LIST)
+      const personal = (await bootstrap(current))['personal'] as { values: Record<string, unknown> }
+      try {
+        expect((await savePersonal(current, { 'user.standardView': false, 'appearance.density': 'comfortable' })).ok).toBe(true)
+        const modules = new Set(menuModules(await bootstrap(current)))
+        for (const name of ['Accounts', 'Contacts', 'Quotes', 'PBXManager']) modules.add(name)
+        const samples: Record<string, string[]> = { split: [], single: [], other: [] }
+        for (const name of modules) {
+          const url = LIST.replace('Accounts', name)
+          await current.goto(url + '&modernui=off')
+          const nativeCreate = await current.locator('#appnav button[id$="_listView_basicAction_LBL_ADD_RECORD"]').count()
+          const nativeImport = await current.locator('#appnav button[id$="_basicAction_LBL_IMPORT"]').count()
+          await current.goto(url + '&modernui=on')
+          // The list adapter is deliberately absent on screens v7 renders as a calendar, dashboard, or other layout.
+          if (!await current.locator('#listViewContent, #listview-table').count()) continue
+          if (!await current.locator('script[src*="/ModernUI/resources/loader.js"]').count()) {
+            await expect(current.locator('.mu-list-more')).toHaveCount(0)
+            samples['other']?.push(name)
+            continue
+          }
+          await waitForShell(current)
+          const split = current.locator('.mu-list-more')
+          const add = current.locator('#appnav button[id$="_listView_basicAction_LBL_ADD_RECORD"]')
+          await expect(add, name).toHaveCount(nativeCreate)
+          await expect(split, name).toHaveCount(nativeCreate && nativeImport ? 1 : 0)
+          if (nativeCreate && nativeImport) {
+            const first = await add.boundingBox()
+            const second = await split.boundingBox()
+            expect(first, name).not.toBeNull()
+            expect(second, name).not.toBeNull()
+            if (first && second) {
+              expect(Math.abs(first.y - second.y), name).toBeLessThanOrEqual(1)
+              expect(Math.abs(first.y + first.height - second.y - second.height), name).toBeLessThanOrEqual(1)
+            }
+          }
+          const kind = nativeCreate && nativeImport ? 'split' : nativeCreate ? 'single' : 'other'
+          samples[kind]?.push(name)
+        }
+        console.info(`[list inventory] ${role} ${JSON.stringify(samples)}`)
+      } finally {
+        await savePersonal(current, { 'user.standardView': personal.values['user.standardView'] ?? null,
+          'appearance.density': personal.values['appearance.density'] ?? null })
+      }
+    }
+  } finally {
+    await context.close()
+    await saveGlobal(page, original.values)
+  }
+})
+
+test('shared Create and Import edges follow the user density and text size', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.goto(LIST)
+  const original = await globalScope(page)
+  const personal = (await bootstrap(page))['personal'] as { values: Record<string, unknown> }
+  const measures: { module: string; density: string; scale: number; height: number; arrow: number; top: number; bottom: number }[] = []
+  try {
+    await patchGlobal(page, { 'theme.mode': 'all' })
+    for (const [density, scale] of [['comfortable', 100], ['standard', 125], ['comfortable', 110],
+      ['comfortable', 125], ['standard', 100], ['standard', 110], ['compact', 90]] as const) {
+      expect((await savePersonal(page, { 'appearance.density': density, 'appearance.fontScale': scale })).ok).toBe(true)
+      for (const module of ['Quotes', 'Accounts']) {
+        await open(page, 'on', LIST.replace('Accounts', module))
+        const pair = page.locator('[data-mu-list-add]')
+        await expect(pair).toBeVisible()
+        const edges = await pair.evaluate(add => {
+          const r = add.getBoundingClientRect()
+          const arrow = add.parentElement?.querySelector('.mu-list-more')?.getBoundingClientRect()
+          if (!arrow) throw new Error('Missing paired Import control')
+          return { top: Math.abs(r.top - arrow.top), bottom: Math.abs(r.bottom - arrow.bottom), height: r.height, arrow: arrow.height }
+        })
+        measures.push({ module, density, scale, ...edges })
+        expect(Math.max(edges.top, edges.bottom), `${module} ${density} ${String(scale)}%: ${JSON.stringify(edges)}`).toBeLessThanOrEqual(1)
+        const out = process.env['MU_CONTRIBUTION_SHOTS']
+        if (out && module === 'Quotes' && density === 'comfortable' && scale === 125) {
+          mkdirSync(out, { recursive: true })
+          await pair.locator('..').screenshot({ path: resolve(out, 'cotizacion-comoda-125.png') })
+        }
+        await page.locator('.mu-list-more').click()
+        await expect(page.locator('[data-mu-list-import] button')).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(page.locator('.mu-list-more')).toBeFocused()
+        if (density === 'comfortable' && scale === 100) {
+          await pair.click()
+          await expect(page.locator('#EditView input[name="module"]').first()).toHaveValue(module)
+          await open(page, 'on', LIST.replace('Accounts', module))
+          await page.locator('.mu-list-more').click()
+          await page.locator('[data-mu-list-import] button').click()
+          await expect(page.locator('#overlayPageContent .fc-overlay-modal')).toBeVisible()
+        }
+      }
+    }
+    const out = process.env['MU_CONTRIBUTION_SHOTS']
+    if (out) writeFileSync(resolve(out, 'split-dimensions.json'), JSON.stringify(measures, null, 2))
+  } finally {
+    await savePersonal(page, { 'appearance.density': personal.values['appearance.density'] ?? null,
+      'appearance.fontScale': personal.values['appearance.fontScale'] ?? null })
+    await saveGlobal(page, original.values)
+  }
+})
 
 test('cloud geometry, filter disclosure, native filter search/create/edit and split Import; Escape and focus', async ({ page }) => {
   await open(page)

@@ -97,6 +97,8 @@
         "ru-RU": "Russisch",
         "en-US": "Englisch",
         "de-DE": "Deutsch",
+        "es-MX": "Spanisch (Mexiko)",
+        "es-ES": "Spanisch (Spanien)",
         "any": "Andere Sprachen"
       }
     },
@@ -125,7 +127,7 @@
         "inter": "Inter (gleiches Bild in jeder Sprache)",
         "system": "Schrift des Systems"
       },
-      "localeHelp": "Für Benutzer mit „Wie im CRM“, wenn die CRM-Sprache weder Russisch noch Englisch noch Deutsch ist.",
+      "localeHelp": "Wird verwendet, wenn die Sprache des CRM gewählt ist und ModernUI die Profilsprache nicht unterstützt.",
       "branding": "Logo und Titel",
       "logoCompany": "Logo des CRM (Einstellungen → Firmendaten)",
       "logoCustom": "Eigenes Logo der neuen Oberfläche",

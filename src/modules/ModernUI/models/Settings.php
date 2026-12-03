@@ -9,6 +9,7 @@
  */
 
 require_once 'modules/ModernUI/models/Db.php';
+require_once 'modules/ModernUI/models/Locale.php';
 
 class ModernUI_Settings_Model {
 
@@ -26,7 +27,7 @@ class ModernUI_Settings_Model {
 	);
 
 	/** Locales of custom labels; "*" is the common variant for any other language (docs/settings.md §6.2). */
-	const LABEL_LOCALES = array('ru-RU', 'en-US', 'de-DE', '*');
+	const LABEL_LOCALES = array('ru-RU', 'en-US', 'de-DE', 'es-MX', 'es-ES', '*');
 	const LABEL_MAX = 60;
 	const MENU_GROUPS_MAX = 30;
 	const MENU_ITEMS_MAX = 100;
@@ -40,7 +41,7 @@ class ModernUI_Settings_Model {
 	public static function spec() {
 		static $spec = null;
 		if ($spec === null) {
-			$locales = array('auto', 'ru-RU', 'en-US', 'de-DE');
+			$locales = ModernUI_Locale_Model::choices();
 			$spec = array(
 				'theme.mode' => array('type' => 'enum', 'values' => array('off', 'pilot', 'all'), 'default' => 'off', 'scopes' => array('global')),
 				'theme.pilot.users' => array('type' => 'ids', 'max' => 500, 'default' => array(), 'scopes' => array('global')),
@@ -67,7 +68,7 @@ class ModernUI_Settings_Model {
 				'branding.logo' => array('type' => 'logo', 'default' => 'company', 'scopes' => array('global')),
 				'branding.title' => array('type' => 'title', 'default' => 'company', 'scopes' => array('global')),
 				'branding.noticeEnabled' => array('type' => 'bool', 'default' => false, 'scopes' => array('global')),
-				'branding.notice' => array('type' => 'labels', 'default' => array('ru-RU' => 'Коммерческая тайна', 'en-US' => 'Trade secret', 'de-DE' => 'Geschäftsgeheimnis'), 'scopes' => array('global')),
+				'branding.notice' => array('type' => 'labels', 'default' => array('ru-RU' => 'Коммерческая тайна', 'en-US' => 'Trade secret', 'de-DE' => 'Geschäftsgeheimnis', 'es-MX' => 'Secreto comercial', 'es-ES' => 'Secreto comercial'), 'scopes' => array('global')),
 				'navigation.groups' => array('type' => 'menu', 'default' => null, 'scopes' => array('global', 'role')),
 				'navigation.hidden' => array('type' => 'modules', 'max' => 500, 'default' => array(), 'scopes' => array('global', 'role')),
 				'navigation.favoritesEnabled' => array('type' => 'bool', 'default' => true, 'scopes' => array('global', 'role')),
@@ -199,7 +200,7 @@ class ModernUI_Settings_Model {
 	}
 
 	/**
-	 * Labels by locale ({ru-RU, en-US, de-DE, *}); empty variants are dropped.
+	 * Labels by theme locale, with "*" as the shared variant; empty variants are dropped.
 	 * @param mixed $value
 	 * @param string $path receives the sub-path of the error
 	 * @return array|null null when invalid; an empty array when no variant is set

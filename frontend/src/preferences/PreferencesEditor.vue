@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Personal preferences of the new interface (docs/settings.md §4, docs/design.md §13.12, docs/I18N.md): language of
- * the theme ("As in the CRM", Русский, English, Deutsch), appearance and menu within what the administrator allows,
+ * the theme (the CRM language or a supported locale), appearance and menu within what the administrator allows,
  * favorites (tiles as the favourites of the cloud's "Personalize", order by drag and drop or Alt+arrows), the standard
  * view. The page says first that only this person is affected and nothing of the data, permissions or formats of the
  * CRM changes; every value says whether it is the person's own or as the administrator set it. The language switches
