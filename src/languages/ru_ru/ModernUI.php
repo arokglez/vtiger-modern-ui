@@ -4,6 +4,7 @@
  * Плейсхолдеры: {name}. Ключи en_us, ru_ru и de_de совпадают (tests/php/I18nTest.php).
  */
 $languageStrings = array(
+	'LBL_FAVORITES_EMPTY' => 'Избранного пока нет: откройте модуль и добавьте его звёздочкой.',
 	'ModernUI' => 'ModernUI',
 	'LBL_SYSTEM_BUTTON' => 'Меню нового интерфейса',
 	'LBL_SYSTEM_TITLE' => 'Новый интерфейс',
@@ -44,6 +45,9 @@ $languageStrings = array(
 	'LBL_LOCALE_de-DE' => 'Deutsch',
 	'LBL_LOCALE_es-MX' => 'Español (México)',
 	'LBL_LOCALE_es-ES' => 'Español (España)',
+	'LBL_COLOR_MODE' => 'Режим оформления',
+	'LBL_COLOR_LIGHT' => 'Светлый',
+	'LBL_COLOR_DARK' => 'Тёмный',
 	'LBL_DENSITY' => 'Плотность',
 	'LBL_DENSITY_compact' => 'Компактная',
 	'LBL_DENSITY_standard' => 'Обычная',

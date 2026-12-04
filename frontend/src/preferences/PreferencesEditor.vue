@@ -16,6 +16,7 @@ import type { Bootstrap, MenuItem } from '../api/types'
 import { ApiError } from '../api/guards'
 import { clearPreferences, fetchBootstrap, savePreferences } from '../api/client'
 import { applyTokens, clearTokens, tokensFor } from '../boot/tokens'
+import { announceDisplayMode, useDisplayMode } from '../boot/displayMode'
 import { effectiveLocale, THEME_LOCALES } from '../i18n/locale'
 import ColorField from '../settings/components/ColorField.vue'
 import ConfirmDialog from '../settings/components/ConfirmDialog.vue'
@@ -64,8 +65,17 @@ watch(localeChoice, (choice) => {
 })
 
 // ---- Live preview of the appearance on this page (the theme draws it only where it is active) ----
-const savedTokens = data.value.theme.active ? data.value.appearance.tokens : null
+const savedMode = useDisplayMode(data.value.appearance.colorMode, ({ mode, revision }) => {
+  const current = data.value
+  const key = 'appearance.colorMode'
+  if (revision !== current.personal.revision + 1) return
+  if (same(draft[key], base.value[key])) set(key, mode)
+  base.value[key] = mode
+  data.value = { ...current, personal: { ...current.personal, revision } }
+})
 const previewTokens = computed(() => tokensFor({
+  ...data.value.appearance,
+  colorMode: allowed.value.has('appearance.colorMode') ? effective('appearance.colorMode') ?? 'light' : savedMode.value,
   primaryColor: allowed.value.has('appearance.primaryColor') ? effective('appearance.primaryColor') : data.value.appearance.primaryColor,
   background: allowed.value.has('appearance.background') ? effective('appearance.background') : data.value.appearance.background,
   surface: allowed.value.has('appearance.surface') ? effective('appearance.surface') : data.value.appearance.surface,
@@ -172,6 +182,7 @@ async function refresh(): Promise<void> {
   }
   Object.assign(draft, values)
   base.value = clone(values)
+  announceDisplayMode({ mode: data.value.appearance.colorMode, revision: data.value.personal.revision })
 }
 
 async function save(): Promise<void> {
@@ -235,8 +246,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('beforeunload', beforeUnload)
-  if (savedTokens !== null) {
-    applyTokens(savedTokens)
+  if (data.value.theme.active) {
+    applyTokens(tokensFor({ ...data.value.appearance, colorMode: savedMode.value }))
   } else {
     clearTokens()
   }
@@ -246,7 +257,7 @@ const canOptOut = computed(() => allowed.value.has('user.standardView') && data.
 const canSelfEnable = computed(() => allowed.value.has('user.selfEnabled') && data.value.theme.mode === 'pilot')
 const asString = (value: unknown, fallback: string): string => (typeof value === 'string' ? value : fallback)
 const nothing = computed(() => allowed.value.size === 0)
-const showAppearance = computed(() => ['appearance.density', 'appearance.fontScale', 'appearance.primaryColor', 'appearance.background', 'appearance.surface'].some((key) => allowed.value.has(key)))
+const showAppearance = computed(() => ['appearance.colorMode', 'appearance.density', 'appearance.fontScale', 'appearance.primaryColor', 'appearance.background', 'appearance.surface'].some((key) => allowed.value.has(key)))
 const showMenu = computed(() => (allowed.value.has('navigation.favorites') && data.value.menu.favoritesEnabled) || allowed.value.has('navigation.compact'))
 </script>
 
@@ -279,6 +290,14 @@ const showMenu = computed(() => (allowed.value.has('navigation.favorites') && da
       <section v-if="showAppearance" class="mu-card">
         <header class="mu-card__header"><h3 class="mu-card__title">{{ t('editor.tabs.appearance') }}</h3></header>
         <div class="mu-card__body mu-card__body--rows">
+          <div v-if="allowed.has('appearance.colorMode')" class="mu-row" data-mu-key="appearance.colorMode">
+            <div class="mu-row__label"><label for="mu-pref-mode">{{ t('displayMode.title') }}</label></div>
+            <div class="mu-row__control">
+              <select id="mu-pref-mode" class="mu-select mu-select--field" :value="effective('appearance.colorMode') ?? 'light'" @change="set('appearance.colorMode', ($event.target as HTMLSelectElement).value)">
+                <option value="light">{{ t('displayMode.light') }}</option><option value="dark">{{ t('displayMode.dark') }}</option>
+              </select>
+            </div>
+          </div>
           <div v-if="allowed.has('appearance.density')" class="mu-row" data-mu-key="appearance.density">
             <div class="mu-row__label"><label for="mu-pref-density">{{ t('fields.appearance_density') }}</label></div>
             <div class="mu-row__control">

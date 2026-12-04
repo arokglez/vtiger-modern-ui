@@ -60,7 +60,10 @@ class ModernUI_LinkHandler_Model {
 				return true;
 			}
 			if ($link->linktype === 'HEADERCSS' && $link->linklabel === self::LABEL_TOKENS) {
-				$link->linkurl = self::TOKENS_URL . '&r=' . self::$decision['context']['cacheKey'] . '&z=';
+				$context = self::$decision['context'];
+				// The skin can select the saved scheme before the shell starts. The Tokens action resolves its own user.
+				$dark = ($context['settings']['values']['appearance.colorMode'] ?? 'light') === 'dark';
+				$link->linkurl = self::TOKENS_URL . '&r=' . $context['cacheKey'] . ($dark ? '&palette=dark' : '') . '&z=';
 				return true;
 			}
 			if ($link->linktype === 'HEADERSCRIPT' && $link->linklabel === self::LABEL_SHELL) {

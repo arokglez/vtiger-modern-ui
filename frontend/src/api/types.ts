@@ -18,7 +18,13 @@ export type FontScale = 90 | 100 | 110 | 125
 export type FontChoice = 'cloud' | 'inter' | 'system'
 
 /** Settings values of the appearance (docs/settings.md §4). */
+export type ColorMode = 'light' | 'dark'
+
 export interface AppearanceSettings {
+  readonly colorMode: ColorMode
+  readonly darkPrimaryColor: string
+  readonly darkBackground: string
+  readonly darkSurface: string
   readonly primaryColor: string
   readonly background: string
   readonly surface: string
@@ -29,6 +35,7 @@ export interface AppearanceSettings {
 
 /** CSS variables of the design tokens (without "--mu-"), computed by the server (ModernUI_Tokens_Model). */
 export const TOKEN_NAMES = [
+  'color-scheme',
   'primary',
   'primary-strong',
   'primary-hover',

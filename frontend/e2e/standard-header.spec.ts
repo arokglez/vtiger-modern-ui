@@ -249,3 +249,50 @@ test('a saved choice follows the account across sign-in and a voluntary session 
     await saveGlobal(page, original.values)
   }
 })
+
+test('the first standard view fits the populated table without a refresh for a restricted user', async ({ browser, page }) => {
+  test.skip(!isClean, 'Uses the restricted fixture account and seeded quotes')
+  await page.goto(HOME)
+  const original = await globalScope(page)
+  const context = await browser.newContext({ baseURL: crmUrl(), storageState: { cookies: [], origins: [] } })
+  const user = await context.newPage()
+  let saved: unknown = null
+  const table = user.locator('#listview-table')
+  const height = () => table.evaluate(el => {
+    const content = el.closest('#table-content')
+    if (!content) throw new Error('Missing stock list viewport')
+    return { viewport: content.clientHeight, table: el.getBoundingClientRect().height }
+  })
+  try {
+    await isolateNetwork(context)
+    await patchGlobal(page, { 'theme.mode': 'all', 'theme.allowOptOut': true })
+    await signIn(user, cleanUserCredentials('limited'))
+    await user.goto('index.php?module=Quotes&view=List')
+    saved = ((await bootstrap(user))['personal'] as {values: Record<string, unknown>}).values['user.standardView'] ?? null
+    expect((await savePersonal(user, { 'user.standardView': false })).ok).toBe(true)
+    await user.reload()
+    for (const action of ['safeMode', 'standardView'] as const) {
+      await waitForShell(user)
+      const row = table.locator('tr.listViewEntries').first()
+      await expect(row).toBeVisible()
+      const record = await row.getAttribute('data-id')
+      if (!record) throw new Error('Missing seeded record identifier')
+      await choose(user, action)
+      await expect.poll(async () => {
+        const size = await height()
+        return size.viewport >= size.table - 1
+      }).toBe(true)
+      const first = await height()
+      await user.reload()
+      await expect(row).toBeVisible()
+      await expect(row).toHaveAttribute('data-id', record)
+      await expect.poll(async () => Math.abs((await height()).viewport - first.viewport)).toBeLessThanOrEqual(2)
+      await user.locator(TRIGGER).click()
+      await user.locator(`${MENU} [data-mu-item="${action === 'safeMode' ? 'sessionView' : 'standardView'}"]`).click()
+    }
+  } finally {
+    await savePersonal(user, { 'user.standardView': saved })
+    await context.close()
+    await saveGlobal(page, original.values)
+  }
+})

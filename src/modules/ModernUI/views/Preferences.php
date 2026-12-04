@@ -75,6 +75,7 @@ class ModernUI_Preferences_View extends Vtiger_Basic_View {
 			$viewer->assign('MU_REASON', $decision['reason']);
 			$viewer->assign('MU_MODE', $values['theme.mode']);
 			$viewer->assign('MU_CAN_LOCALE', in_array('locale', $allowed, true));
+			$viewer->assign('MU_CAN_COLOR_MODE', in_array('appearance.colorMode', $allowed, true));
 			$viewer->assign('MU_CAN_DENSITY', in_array('appearance.density', $allowed, true));
 			$viewer->assign('MU_CAN_FONT_SCALE', in_array('appearance.fontScale', $allowed, true));
 			$personal = $context['settings']['user']['values'];
@@ -82,6 +83,7 @@ class ModernUI_Preferences_View extends Vtiger_Basic_View {
 			$viewer->assign('MU_CAN_SELF_ENABLE', in_array('user.selfEnabled', $allowed, true) && $values['theme.mode'] === 'pilot');
 			$viewer->assign('MU_VALUES', array(
 				'locale' => $values['locale'],
+				'colorMode' => $values['appearance.colorMode'],
 				'standardView' => (bool) $values['user.standardView'],
 				'selfEnabled' => (bool) $values['user.selfEnabled'],
 				// Personal choice only ('' = as the administrator set it); the effective value is shown separately.

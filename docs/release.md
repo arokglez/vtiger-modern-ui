@@ -435,3 +435,27 @@ This contributor build starts at upstream v1.1.1 (`a38dfe3`). The shared list fi
 The first contributor package (`88bde90dd0ece3ed27ae21f20691a0c0c84d4458a458f13a85883f3a0916ff5d`) exercised native CRUD in all five languages with the theme on and off on both clean-package targets and on DEV-PACKAGE. The revised 1.2.0 moves the classic menu to the actions bar. The native Module Manager accepted an in-place update from the first 1.2.0 on PHP 8.1 and 8.5. An ordinary account kept its Spanish and view preferences through the update. A normal reload with the browser cache enabled fetched the revised icon. The cache key follows the standalone script contents. The [visual review](verification/1.2.0/design-qa.md) includes personal Preferences opened from the classic menu and the modern header after the same ordinary user returned.
 
 The [implementation journal](PLAN.md#list-locale-header-plan), [acceptance matrix and observed measurements](verification.md#candidate-120-results) and [design QA](verification/1.2.0/design-qa.md) identify the evidence for this build.
+
+
+## 1.3.0 — Dark appearance and native-layout corrections
+
+The minor version adds a persistent personal display choice and independent administrator palettes to the 1.2.0 contribution. Existing light settings retain their values. The new keys use the module’s existing JSON settings store. The avatar control attaches to the native profile menu with the module’s existing shell mechanism.
+
+For acceptance, update a 1.2.0 lab copy through Module Manager and run the `display-mode` project against the installed ZIP. Use synthetic English profiles for public screenshots. To return an account to light, use the avatar switch or Personal Preferences. Full package rollback uses the pre-upgrade file and database snapshot from the same instance. [Working plan](PLAN.md#dark-appearance-and-personal-display-mode-130) · [Design QA](verification/1.3.0/design-qa.md)
+
+<a id="unreleased-changelog"></a>
+
+### Changelog
+
+- Add personal light/dark selection and independently editable global and role palettes with matching previews.
+- Improve dark text, links, controls, comments, module cards and inventory line items.
+- Fix list-text clipping at larger sizes, Module Manager action alignment and rows clipped when returning to v7.
+- Improve filter/search contrast, dropdown surfaces and responsive settings-header spacing.
+- Stabilize the initial menu, empty favorites, Create chevron, list headings, columns and stock logo while resources load.
+- Keep native Create/Import available on full records and improve record navigation, with the full-record link only in quick view.
+
+The owner accepted the final visual candidate on 2026-12-04. The released installer retains the exact tested payload. See the [acceptance record](verification/1.3.0/design-qa.md#maximum-text-startup-alignment) for checks and limits.
+
+### Release-note convention
+
+Every fork release includes a concise English changelog of observable changes actually shipped, installation/update instructions, the installable ZIP, a separate source ZIP, checksum/file manifests and the reproducible-build report. Link the verification record and disclose material limits. Proposed work stays out of the released changelog. Once published, retain the release artifacts unchanged and develop new features under the next compatible version.

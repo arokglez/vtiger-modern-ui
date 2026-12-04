@@ -388,3 +388,21 @@ On 1.1.1, an ordinary account that opted out can restore the theme by opening th
 In 1.1.1 the ordinary menu command **Standard view for this session** points to `?modernui=off`. In 1.2.0 it sets a separate, account-scoped session choice. Returning from that choice clears only its session flag. For a saved choice, send only `user.standardView=false` through the existing [personal save action](../src/modules/ModernUI/actions/Preferences.php) with its permission and CSRF checks. Derive the return action from the [activation rules](../src/modules/ModernUI/models/Activation.php) for the actual screen and account. Reuse the registered [header script](architecture.md#standard-header-entry). Return to the current permitted list with its filters. On a form or editor, give the user a way to keep unsaved work before changing views.
 
 Both Spanish regions are available at each language selector. The editor-header selector saves an allowed personal choice. In personal Preferences, including the plain form, Save applies the choice to the signed-in account. Appearance’s default-language selector controls the module default. Verify the effective language after reload and after a new login. [Language contract](I18N.md#spanish-locales-and-menu-copy) · [Header design](design.md#standard-header-menu) · [Acceptance matrix](verification.md#list-locale-header-acceptance).
+
+
+## 16. Light and dark palettes (1.3.0)
+
+In **Appearance → Colours**, choose **Light** or **Dark** under **Palette to edit**. Each palette has its own accent, page background and panel surface. The preview follows the selected palette as you type. **Cancel** discards the draft. **Save** applies the edits within the selected settings scope. Changing the palette being edited leaves the administrator’s personal display mode in place.
+
+| Setting | Default | Allowed relative luminance |
+|---|---|---|
+| Light background | `#eff0f2` | 0.85–1 |
+| Light panels | `#ffffff` | 0.92–1 |
+| Light accent | `#3978fe` | 0–0.90 |
+| Dark background | `#1b222b` | 0.006–0.065 |
+| Dark panels | `#29333e` | 0.012–0.09 |
+| Dark accent | `#87b4ff` | 0.25–0.90 |
+
+Luminance uses a 0–1 scale. The server and the editor check each six-digit hexadecimal colour. A dark blue and a dark grey can both qualify. Pure black and white fall outside the dark surface ranges. The preview uses a safe default for invalid input and the editor identifies the field to correct.
+
+Open the **user avatar** and use the sun/moon switch to change the signed-in account immediately. The same choice is available in **ModernUI Preferences**, including its plain form. Existing accounts start in light mode. Administrator and role palettes use the existing settings hierarchy. The choice between them belongs to the account and persists across sign-ins. [Visual examples and checks](verification/1.3.0/design-qa.md)

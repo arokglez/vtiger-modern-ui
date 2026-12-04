@@ -4,6 +4,7 @@
  * Platzhalter: {name}. Die Schlüssel von en_us, ru_ru und de_de sind identisch (tests/php/I18nTest.php).
  */
 $languageStrings = array(
+	'LBL_FAVORITES_EMPTY' => 'Noch keine Favoriten: Öffnen Sie ein Modul und fügen Sie es mit dem Stern hinzu.',
 	'ModernUI' => 'ModernUI',
 	'LBL_SYSTEM_BUTTON' => 'Menü der neuen Oberfläche',
 	'LBL_SYSTEM_TITLE' => 'Neue Oberfläche',
@@ -44,6 +45,9 @@ $languageStrings = array(
 	'LBL_LOCALE_de-DE' => 'Deutsch',
 	'LBL_LOCALE_es-MX' => 'Español (México)',
 	'LBL_LOCALE_es-ES' => 'Español (España)',
+	'LBL_COLOR_MODE' => 'Darstellungsmodus',
+	'LBL_COLOR_LIGHT' => 'Hell',
+	'LBL_COLOR_DARK' => 'Dunkel',
 	'LBL_DENSITY' => 'Dichte',
 	'LBL_DENSITY_compact' => 'Kompakt',
 	'LBL_DENSITY_standard' => 'Normal',

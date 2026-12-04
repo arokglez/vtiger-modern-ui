@@ -102,10 +102,10 @@ SHA-256 using your preferred checksum tool. Installation and acceptance evidence
 
 **For everyday users:** open **Preferences** in the module menu to choose the theme language,
 text size and density where your administrator permits them. Add frequently used modules to the
-favourites bar with the star. Personal changes affect only your account.
+favourites bar with the star. Open your avatar menu to switch between light and dark. Your choice follows you to the next sign-in.
 
 **For administrators:** open **ModernUI settings** and select the scope before editing: all users
-or a role. Set colours, fonts, density, branding and navigation, preview the changes, then save.
+or a role. In **Appearance → Colours**, preview and save separate light and dark palettes. You can also set fonts, density, branding and navigation. [See the palette editor and avatar switch](docs/verification/1.3.0/design-qa.md).
 **Appearance → Lists → Always show the column search** keeps the search row of lists open, without
 the magnifier button.
 The menu editor supports custom groups, ordering, labels and icons. Hiding a menu item changes

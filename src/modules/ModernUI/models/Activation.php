@@ -148,7 +148,7 @@ class ModernUI_Activation_Model {
 				// Changes with every saved settings document of the user, the role whose settings apply, the schema, the
 				// build and the active adapters of extensions (their stylesheets are part of the tokens stylesheet): the URL
 				// of the tokens stylesheet (cached for good by the browser) and the ETag rely on it.
-				'cacheKey' => substr(sha1($userId . '|' . $roleId . '|' . (string) $settings['roleSource'] . '|' . json_encode($settings['revisions'])
+				'cacheKey' => substr(sha1($userId . '|' . $roleId . '|' . (string) $user->get('language') . '|' . (string) $settings['roleSource'] . '|' . json_encode($settings['revisions'])
 					. '|' . ModernUI_Schema_Model::VERSION . '|' . ModernUI_Assets_Model::buildId()
 					. '|' . ModernUI_Adapters_Model::fingerprint($settings['values'])), 0, 12),
 			);

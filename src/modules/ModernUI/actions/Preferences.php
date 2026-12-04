@@ -175,7 +175,7 @@ class ModernUI_Preferences_Action extends Vtiger_Action_Controller {
 		if (in_array('locale', $allowed, true) && $request->has('locale')) {
 			$changes['locale'] = (string) $request->get('locale');
 		}
-		foreach (array('density' => 'appearance.density', 'fontScale' => 'appearance.fontScale') as $field => $key) {
+		foreach (array('colorMode' => 'appearance.colorMode', 'density' => 'appearance.density', 'fontScale' => 'appearance.fontScale') as $field => $key) {
 			if (in_array($key, $allowed, true) && $request->has($field)) {
 				$value = (string) $request->get($field);
 				$changes[$key] = $value === '' ? null : $value;

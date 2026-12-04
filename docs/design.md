@@ -619,3 +619,42 @@ axe-core (WCAG 2.1 A/AA) compares each screen with the same CRM without any them
 | — | reduced motion | Smooth scrolling to the form/card section and animation for rearranging elements in menu editors. | With `prefers-reduced-motion: reduce`, there is no animation at all; theme transitions only occur when `no-preference` is set. | Unchanged with ordinary settings |
 
 The colors remain as in the “cloud” design (§13.5): the white text uses `#3978fe` at a ratio of 3.96:1; captions and inactive tabs use `#7b7f85` at a ratio of 4.0:1; the link uses `#0065ff` on a background of `#eff0f2` at a ratio of 4.27:1; the shade `#8e9093` represents dangerous actions, as well as Select2 highlights and other elements. The test allows for contrast levels below AA only for these specifically measured colors used in the “cloud” design. The issues present in version v7 without the theme—such as unnamed icons, form fields without `label`s, “`aria-hidden`” attributes when elements are focused, and the lack of a “`lang`” attribute in the document—do not worsen when the theme is applied.
+
+
+## 14. Personal light and dark display (1.3.0)
+
+Place a single keyboard-operable switch at the upper right of the native avatar card. Keep the sun on the left and the moon on the right. The thumb position and accessible checked state identify the current mode. The active page updates in place so an unfinished edit survives the change. The administrator edits each palette in the existing Colours card and compares the result in the adjacent preview.
+
+Dark surfaces use light primary and secondary text. The action fill uses dark ink. When needed, the theme lightens the link accent until it reaches 4.5:1 on the configured page, panel, tinted read-only field and selected row. Native entity names, assignees and inventory links use that colour in dark mode. The discussion panel, related lists and Module Manager cards use the panel palette. A private note keeps the warning tint wherever v7 marks its background. Selection, focus and feedback states use their own colour tokens. Native inputs and browser affordances follow the active colour scheme. Keep status meanings and extension-owned inline colours when styling additional screens. [Palette defaults and limits](settings.md#16-light-and-dark-palettes-130) · [Browser captures](verification/1.3.0/design-qa.md)
+
+### List controls across palettes and text sizes
+
+Filter toggles use the hover surface and indicate expansion with the selected surface and accent border. The search glyph inherits the button foreground. The native filter search and its action menu use the active surface and text colors. List value line boxes scale with the text, leaving room below the baseline. Module Manager gives the configuration control its intrinsic width and leaves the module name free to wrap.
+
+### List reload and record header
+
+Keep the stock hamburger transparent over the themed button during startup. Request the current user's Bootstrap data alongside the module manifest and consume it once for this page. Favorites, list disclosures and the system menu are interactive only after initialization. When the native Add and Import actions coexist, use the same disclosure on lists and full detail pages. Show the native action again on failure. Full detail links back to the module title's native list URL; the quick view closes in place. The record badge has a 34-pixel frame and a 20-pixel glyph on desktop. Expanded header fields align with the record title.
+
+### Filter and record navigation during reload
+
+Paint the filter affordance in its final space before the active list name is available. Use the authenticated name when it arrives. Preserve room for the search toggle and the native action group. Offer the diagonal full-record link only inside an overlay. The back arrow closes the overlay or follows the native list URL on a full record.
+
+### Initial header controls
+
+The menu keeps a 36 × 36 px target and the same three strokes before and after its interactive island mounts. The authenticated token stylesheet supplies the localized empty-favorites message for an empty, editable favorites bar. Its CSS string escapes quotes, backslashes and control bytes. The cache key includes the native CRM language.
+
+The initial list selector contains the funnel and chevron in a compact 68 px button. The active list name expands this same button when the authenticated response arrives. The Create caret occupies its joined segment from the initial paint. Recognized desktop list layouts reserve space within the native actions group and keep a 12 px gap after Customize. The reservation scales with text size and allows the native actions to grow.
+
+### Cold resources and record-arrow scale
+
+Native list controls reserve icon advances before the icon font arrives. Sorting markers use a scaled 8 px box; other control glyphs use one em. Existing `fa-fw` boxes retain their own width. The stock company mark fills its existing 150 × 40 px slot with `object-fit: contain`. The theme's configured title and uploaded logo retain their branding layout.
+
+The back-arrow stem is 18 px with a 10 px head. The full-record arrow has a 20 px stem and an 11 px head. Both retain the 3 px stroke and 36 × 36 px target. Full-record navigation is offered in the quick record window.
+
+### Maximum-text startup alignment
+
+Both favorites phases paint the same SVG background, avoiding a rasterization change between a background image and an inline vector. The interactive star keeps its original trigger and hit target. The initial empty-favorites line has the mounted bar's 42 px border box, including its one-pixel bottom border. Its single text line is vertically centered without losing ellipsis; the star is centered in the same 41 px content area.
+
+The joined Create segment reserves 27 px before and after mounting. Its chevron uses the same scaled six-pixel CSS drawing with a 1.5 px stroke in both phases; the native icon-font child remains hidden. This removes a 13-to-15 px font handover at 125 percent and the icon font's fallback advance.
+
+For recognized borderless cloud lists, the skin overrides the floating container's hard-coded one-pixel left margin. The native floatThead instance still owns column sizes, sorting, search and scrolling. No native JavaScript is replaced.

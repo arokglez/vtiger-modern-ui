@@ -115,7 +115,7 @@
       "close": "Cerrar"
     },
     "appearance": {
-      "intro": "Esta página ya muestra los cambios. Los demás usuarios los verán cuando guardes.",
+      "intro": "Aquí puedes previsualizar ambas paletas. Al guardar, los colores se aplican a quienes usan ese modo.",
       "introRole": "Los valores que cambies serán propios del rol. Los demás seguirán siendo heredados.",
       "density": {
         "compact": "Compacta",
@@ -154,6 +154,10 @@
       "logoCustomShort": "logotipo propio",
       "titleCompanyShort": "sin título",
       "titleCustomShort": "título propio",
+      "sampleAccountA": "Estudio del Puerto",
+      "sampleCityA": "Veracruz",
+      "sampleAccountB": "Taller del Norte",
+      "sampleCityB": "Monterrey",
       "sampleTabA": "Resumen",
       "sampleTabB": "Detalles",
       "noticeHelp": "Aparece junto al logotipo del CRM y en las páginas de acceso y recuperación de contraseña. Cualquier persona puede ver el aviso, incluso antes de iniciar sesión.",
@@ -426,6 +430,10 @@
     "policy_userOverrides": "Preferencias que puede cambiar cada usuario",
     "locale_default": "Idioma predeterminado de la nueva interfaz",
     "locale": "Idioma de la nueva interfaz",
+    "appearance_colorMode": "Modo de apariencia",
+    "appearance_darkPrimaryColor": "Color de acento oscuro",
+    "appearance_darkBackground": "Fondo oscuro",
+    "appearance_darkSurface": "Paneles oscuros",
     "appearance_primaryColor": "Color de acento",
     "appearance_background": "Fondo",
     "appearance_surface": "Paneles",

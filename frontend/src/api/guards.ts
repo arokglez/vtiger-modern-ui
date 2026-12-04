@@ -106,6 +106,7 @@ function systemItem(value: unknown, path: string): SystemItem {
 
 /** Allowed value of each token: nothing else can reach the style of <html>. */
 const TOKEN_VALUE: Readonly<Record<TokenName, RegExp>> = {
+  'color-scheme': /^(?:light|dark)$/,
   primary: COLOR,
   'primary-strong': COLOR,
   'primary-hover': COLOR,
@@ -135,6 +136,7 @@ export function parseTokens(value: unknown, path: string): TokenMap {
   }
   const token = (name: TokenName): string => string(data[name], `${path}.${name}`, TOKEN_VALUE[name])
   return {
+    'color-scheme': data['color-scheme'] === undefined ? 'light' : token('color-scheme'),
     primary: token('primary'),
     'primary-strong': token('primary-strong'),
     'primary-hover': token('primary-hover'),
@@ -159,6 +161,10 @@ export function parseTokens(value: unknown, path: string): TokenMap {
 function appearance(value: unknown, path: string): Appearance {
   const data = record(value, path)
   return {
+    colorMode: data['colorMode'] === undefined ? 'light' : oneOf(data['colorMode'], ['light', 'dark'] as const, `${path}.colorMode`),
+    darkPrimaryColor: string(data['darkPrimaryColor'] ?? '#87b4ff', `${path}.darkPrimaryColor`, COLOR),
+    darkBackground: string(data['darkBackground'] ?? '#1b222b', `${path}.darkBackground`, COLOR),
+    darkSurface: string(data['darkSurface'] ?? '#29333e', `${path}.darkSurface`, COLOR),
     primaryColor: string(data['primaryColor'], `${path}.primaryColor`, COLOR),
     background: string(data['background'], `${path}.background`, COLOR),
     surface: string(data['surface'], `${path}.surface`, COLOR),

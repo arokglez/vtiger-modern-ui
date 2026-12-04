@@ -1,4 +1,14 @@
 {
+  "displayMode": {
+    "title": "Display mode",
+    "light": "Light",
+    "dark": "Dark",
+    "switchLabel": "Dark mode",
+    "palette": "Palette to edit",
+    "tooLight": "Choose a darker shade for this part of the dark palette.",
+    "tooDark": "Choose a lighter shade for this part of the dark palette.",
+    "buttonContrast": "Buttons use {color} with dark text (contrast {ratio}:1)."
+  },
   "system": {
     "button": "New interface menu",
     "title": "New interface",

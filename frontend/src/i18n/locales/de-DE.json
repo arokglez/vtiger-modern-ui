@@ -1,4 +1,14 @@
 {
+  "displayMode": {
+    "title": "Darstellungsmodus",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "switchLabel": "Dunkler Modus",
+    "palette": "Palette bearbeiten",
+    "tooLight": "Wählen Sie für diesen Teil der dunklen Palette einen dunkleren Farbton.",
+    "tooDark": "Wählen Sie für diesen Teil der dunklen Palette einen helleren Farbton.",
+    "buttonContrast": "Schaltflächen verwenden {color} mit dunkler Schrift (Kontrast {ratio}:1)."
+  },
   "system": {
     "button": "Menü der neuen Oberfläche",
     "title": "Neue Oberfläche",

@@ -612,3 +612,70 @@ The [acceptance matrix](verification.md#list-locale-header-acceptance) covers th
 3. Added the v7 header menu through the module's registered header-script hook. Bootstrap supplies the allowed actions for the signed-in account. The module distinguishes voluntary session use of v7 from explicit emergency recovery. Checked a non-administrator's return, an administrator's destinations, independent sessions, applied search and cancelling navigation with an unsaved form. [Standard-view state](settings.md#standard-view-return).
 4. Tested the source-linked DEV build, then fixed the packaged contents and verified clean installation, upgrade from 1.1.1 and a volume-only DEV-PACKAGE import. Extended the native release CRUD check to follow the module’s language list, then ran all ten language/view combinations on each target. The version selected for this contributor branch is **1.2.0**, for the two additive capabilities and one compatible correction. [Acceptance results](verification.md#candidate-120-results) · [Release record](release.md#candidate-120).
 5. A widescreen Settings report reproduced the original logo overlap at 1920 × 1080. Moved the classic trigger into v7’s global actions immediately before the profile. Extended the keyboard and pointer tests to the collapsed actions grid and to 2560 CSS px. The same-version package update uses a content-based cache key for the standalone script. [Measurements and screenshots](verification/1.2.0/design-qa.md#standard-v7-header).
+
+## Dark appearance and personal display mode (1.3.0)
+
+Start from the tested 1.2.0 contribution. In Appearance → Colors an administrator edits the light or dark palette and previews it before saving. Editing a palette must not switch another account. Store one display mode per user, including ordinary users, and expose a keyboard-operable sun/moon switch at the top right of the avatar menu. Existing accounts start in light mode.
+
+1. Extend the settings contract and calculate the same validated color tokens for the first paint, the shell and the live preview. Preserve 1.2.0 light settings and role inheritance.
+2. Connect the Colors editor, preview, personal preferences and avatar to this contract. Localize new labels in all five supported languages.
+3. Exercise both palettes in Vtiger 8.4 lists, forms and menus, contrast limits, save/cancel, role and account isolation, and reload. Capture release screenshots with an English CRM profile, English ModernUI and synthetic records.
+
+
+The implementation retains the light-mode defaults and resolves the saved palette before the shell loads. The server and frontend share token fixtures. The settings sample previews changes independently of the avatar choice. The browser scenario covers editing and cancelling a draft, keyboard operation, a new sign-in, an unsaved contact and late shell startup. [Settings contract](settings.md#16-light-and-dark-palettes-130) · [Acceptance record](verification/1.3.0/design-qa.md)
+
+
+### Native screen review for 1.3.0
+
+The first candidate checked the settings preview, avatar and a contact field. A review of populated lists and discussions then found native v7 field colours, record links and panel backgrounds that those fixtures missed.
+
+- Reproduce the original appearance in Products, Quotes, organization comments and Module Manager with the candidate installed through Module Manager.
+- Correct the shared theme rules for these elements, including related-list headers, inventory lines, empty-state actions and the off state of the comments switch. Check entity links against tinted fields under the administrator’s chosen palette.
+- Repeat the same journeys in each colour mode. Exercise an ordinary account and narrow settings navigation, compare the installer’s native file hashes and keep the previous candidate available for review.
+
+Implementation and lab checks are complete. Maintainer review of the screenshots and the installable candidate is pending. [Results and reproduction](verification/1.3.0/design-qa.md#native-lists-records-and-settings)
+
+### List controls, text scaling and the first stock list render
+
+1. Exercise the list selector, search disclosure, submit icon, filter search and native actions in both palettes. Preserve the native actions available to the current user.
+2. Check module configuration and list glyphs at each supported density and text scale. Include long module names and both Poppins and Inter.
+3. Switch a restricted user from a populated list to the stock layout, first for the session and then as a saved preference. Compare the visible table before and after refresh.
+4. Import the same candidate over 1.2.0 and the previous 1.3.0 candidate. Compare native files and installed assets on both PHP targets.
+
+[Results and reproduction](verification/1.3.0/design-qa.md#list-controls-and-stock-view-handoff)
+
+### Reloading native lists and full-page records
+
+Compare a browser-frame trace with the 1.1.1 release. Inspect Quotes, Products, Services, Accounts, Contacts and the PBX Manager exception. Exercise a delayed Bootstrap, a failed request and a missing loader. Verify native Import and a return link on a full-page record, keyboard handling and the height of both halves of Add. [Browser results](verification/1.3.0/design-qa.md#list-reload-and-record-header)
+
+#### 2026-12-04 — Reload and record header verification
+
+- Reproduced the temporary standalone Import action on five module lists in the original 1.1.1 release. PBX Manager lacked the native action pair. The stock hamburger briefly painted its dark inner wrapper, and the full Product badge initially measured 80 by 80 pixels.
+- Updated the loader, list and record toolbars, record presentation and skin. The native Add and Import actions share a disclosure where both are available. A full record links to the list URL provided by Vtiger. The quick view closes in place.
+- On each PHP 8.1 and 8.5 stand, 14 list checks and 13 record checks passed. One conditional integration case was skipped on each. The owner’s visual review is pending. Favorites, filter, search and the ModernUI menu still depend on the authenticated bootstrap response. [Measurements and recovery checks](verification/1.3.0/design-qa.md#list-reload-and-record-header).
+
+#### 2026-12-04 — Toolbar movement after reload and record arrows
+
+Owner review found that Create still moved after the standalone Import stopped appearing. Measure the toolbar before and after the authenticated response, keep the filter's position while filling in its real name, and exercise both paths from the record header. The full-page record must provide a return link and the overlay must still open the record in a new tab. [Verification](verification/1.3.0/design-qa.md#filter-at-startup-and-record-navigation)
+
+#### 2026-12-04 — Owner retest of header startup
+
+The owner retest found changes in the menu glyph, the empty favorites bar, the filter and the Create caret during loading, together with excess space before native More. A live Cloud reload showed an icon-and-chevron filter that grows when its name arrives.
+
+Keep the native and mounted menu strokes identical, render the empty favorites copy in the authenticated token stylesheet, reserve the split caret in the initial list markup and place More alongside Customize. The existing stage 11–12 contracts cover this correction. The navigation and list regressions exercise first paint, hydration, permissions, widths and fallback. [Review record](verification/1.3.0/design-qa.md#owner-retest-of-header-startup)
+
+#### 2026-12-04 — Cold-resource list dimensions and smaller record navigation
+
+The owner requested slightly smaller back and full-record arrows and reported further size changes while lists reload. Repeat the first-paint checks with delayed images and icon fonts, the system text font, comfortable density and classic scrollbars. The previous Bootstrap-delay check had already warmed these assets.
+
+The cold-resource trace reproduced a zero-size logo image and changing sorting-glyph advances that redistributed columns. Reserve scaled icon boxes and the stock logo's existing 150 × 40 px slot. Keep FontAwesome fixed-width icons and configured ModernUI branding under their existing rules. Reduce the record-arrow drawings while retaining their stroke and hit targets. Extend the list regression to compare dimensions before releasing fonts and images. [Verification](verification/1.3.0/design-qa.md#cold-resource-list-dimensions)
+
+#### 2026-12-04 — Residual startup shifts at maximum text scale
+
+The owner still saw the empty-favorites star, table headings and joined Create chevron move at 125 percent. Trace the first painted list through native floatThead initialization and shell mounting, with cold resources and the largest text setting. This is a follow-up to the existing stage 11–12 contracts, not a new feature or release boundary.
+
+Match the initial favorites line's border and vertical alignment to the mounted bar, and reuse the same SVG background in both phases. Draw the joined chevron with CSS geometry in both phases so delayed FontAwesome and inherited font sizes cannot change it. Normalize the native floating container's unconditional one-pixel margin for the borderless cloud list. Keep the native plugin, Import handlers, permissions, recovery paths and all CRM files intact. Extend the existing startup and cold-resource regressions to 100 and 125 percent; restore test profiles after each run. [Review](verification/1.3.0/design-qa.md#maximum-text-startup-alignment)
+
+#### 2026-12-04 — Owner acceptance and fork release 1.3.0
+
+The owner accepted the final visual correction and authorized consolidating the dark-appearance block into one commit, integrating it into the contribution branch and publishing the fork release. No new pull request is requested. The accepted installer's payload remains unchanged; source notes now include the acceptance and a concise release changelog. The final installed payload and native-file inventories are recorded in the [review](verification/1.3.0/design-qa.md#maximum-text-startup-alignment). Subsequent Lists and Personal Preferences enhancements belong to the next unreleased minor version and remain uncommitted for owner review.

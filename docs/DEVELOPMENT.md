@@ -502,3 +502,7 @@ pnpm --config.verify-deps-before-run=false run build
 ```
 
 After preparing a disposable CRM with the project's fixtures, run the `lists` and `standard-header` Playwright projects with `pnpm exec playwright test --config e2e/playwright.config.ts` and the appropriate `--project` arguments. Use the settings, clean, modernui and public-auth projects for the related language and lifecycle scenarios. Install locally with Module Manager as described in [the test matrix](verification.md#list-locale-header-acceptance). The PHP tests and the Python packager have no JavaScript package-manager dependency.
+
+## Language of release screenshots
+
+For new public screenshots in `docs/images/`, use a synthetic account with the Vtiger CRM language set to English and the ModernUI language set to English. Check the visible native labels, module labels and sample records in the final crop. Capture other languages separately when verifying translations. Existing release images remain historical evidence.

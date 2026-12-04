@@ -62,6 +62,10 @@ class ModernUI_Settings_Model {
 				'appearance.primaryColor' => array('type' => 'color', 'maxLuminance' => 0.9, 'default' => '#3978fe', 'scopes' => array('global', 'role', 'user')),
 				'appearance.background' => array('type' => 'color', 'minLuminance' => 0.85, 'default' => '#eff0f2', 'scopes' => array('global', 'role', 'user')),
 				'appearance.surface' => array('type' => 'color', 'minLuminance' => 0.92, 'default' => '#ffffff', 'scopes' => array('global', 'role', 'user')),
+				'appearance.colorMode' => array('type' => 'enum', 'values' => array('light', 'dark'), 'default' => 'light', 'scopes' => array('user')),
+				'appearance.darkPrimaryColor' => array('type' => 'color', 'minLuminance' => 0.25, 'maxLuminance' => 0.90, 'default' => '#87b4ff', 'scopes' => array('global', 'role')),
+				'appearance.darkBackground' => array('type' => 'color', 'minLuminance' => 0.006, 'maxLuminance' => 0.065, 'default' => '#1b222b', 'scopes' => array('global', 'role')),
+				'appearance.darkSurface' => array('type' => 'color', 'minLuminance' => 0.012, 'maxLuminance' => 0.09, 'default' => '#29333e', 'scopes' => array('global', 'role')),
 				'appearance.density' => array('type' => 'enum', 'values' => array('comfortable', 'standard', 'compact'), 'default' => 'standard', 'scopes' => array('global', 'role', 'user')),
 				'appearance.fontScale' => array('type' => 'enum', 'values' => array(90, 100, 110, 125), 'default' => 100, 'scopes' => array('global', 'role', 'user')),
 				'appearance.font' => array('type' => 'enum', 'values' => array('cloud', 'inter', 'system'), 'default' => 'cloud', 'scopes' => array('global', 'role')),
@@ -107,7 +111,8 @@ class ModernUI_Settings_Model {
 	 * @return array
 	 */
 	public static function allowedUserKeys(array $effective) {
-		$allowed = array();
+		// The personal mode selects an administrator-defined palette, including for existing policies.
+		$allowed = array('appearance.colorMode');
 		$overrides = isset($effective['policy.userOverrides']) && is_array($effective['policy.userOverrides'])
 			? $effective['policy.userOverrides'] : array();
 		foreach (self::$userOverridable as $key) {

@@ -1,4 +1,14 @@
 {
+  "displayMode": {
+    "title": "Modo de apariencia",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "switchLabel": "Modo oscuro",
+    "palette": "Paleta que se va a editar",
+    "tooLight": "Elige un tono más oscuro para esta parte de la paleta oscura.",
+    "tooDark": "Elige un tono más claro para esta parte de la paleta oscura.",
+    "buttonContrast": "Los botones usan {color} con texto oscuro. El contraste es de {ratio}:1."
+  },
   "system": {
     "button": "Menú de la nueva interfaz",
     "title": "Nueva interfaz",

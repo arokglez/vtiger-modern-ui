@@ -397,3 +397,33 @@ Stages 19/20 were completed locally on ZIP 0.18.0 `e5f558ff538db3cb2cfd55c3a7d03
 Eight cloud comparison sets across three installations yielded 1137 checks within tolerance on each. Fresh official clean installation coverage: 100/100 accepted regions. `visual-acceptance.md` explains the manual re-review of V08-items. Other PNGs and limits were retained. List-search focus loss when the native thead moved was reproduced on the previous ZIP and fixed. Repeat checks passed on all three instances.
 
 Full backup/restore and configuration transfer passed. A separate DEV cycle had 9 PASS and a record that survived unlink/link. All user settings were restored, instance core files and Git state stayed unchanged, and dev was relinked read-only. Hosted Actions remain disabled. Stage 21 had not started.
+
+
+## Personal display mode acceptance (1.3.0)
+
+| Area | Required observation |
+|---|---|
+| Upgrade | A 1.2.0 profile keeps its light palette and starts in light mode. |
+| Administration | Edit either palette, see it in the sample, reject out-of-range colours, cancel or save independently. |
+| Avatar | An ordinary account can switch with the keyboard. The control exposes its checked state and follows the saved choice. |
+| Persistence | Reload and a fresh sign-in use the selected mode. Another account keeps its own choice. |
+| Rendering | Resolve the saved scheme with the shell loader blocked. Check actual text/background contrast in both previews and in a native dark form. |
+| Recovery | Keep a dirty contact field when switching modes. The standard view keeps the native v7 appearance. |
+| Public evidence | Capture the synthetic English CRM and ModernUI profile. Review the visible names and labels in every final crop. |
+
+The dedicated Playwright project is `display-mode`. Shared PHP/TypeScript token fixtures cover the palette boundaries. [Design QA and evidence](verification/1.3.0/design-qa.md)
+
+
+### Native content in each palette
+
+Use a populated Products list, a quote with an organization, assignee and line item, and an organization with a contact and a discussion. Exercise summary, full record, related list and reply, then open Settings → Module Management → Modules. Check the actual foreground and painted background of prices, status labels, references, comment text and module names. Repeat with a non-default allowed palette and compare the same content in light mode.
+
+The `display-mode` browser project covers a native list price, assignee, discussion, reply editor, related-list header, settings checkbox and the mobile heading. It creates and removes its own linked records. The package walkthrough also checks disclosures, inventory, empty lists and both types of account. [Coverage, screenshots and measured contrast](verification/1.3.0/design-qa.md#native-lists-records-and-settings)
+
+### List controls and stock view regression
+
+Run the Playwright projects `display-mode`, `standard-header` and `lists` on a populated 8.4.0 clean stand. Use both the temporary and saved choices from an ordinary account. Measure the stock list on entry and after refresh. [Acceptance and measurements](verification/1.3.0/design-qa.md#list-controls-and-stock-view-handoff)
+
+### Reload stability and recovery
+
+Run the `lists` and `cloud-records` Playwright projects on a seeded clean stand. Exercise Import with the loader blocked and with the Bootstrap endpoint delayed or unavailable. Ensure that the native action recovers on failure and that the restricted user has only the actions Vtiger issued. [Measurements](verification/1.3.0/design-qa.md#list-reload-and-record-header)

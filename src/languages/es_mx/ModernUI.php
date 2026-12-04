@@ -4,6 +4,7 @@
  * Placeholders: {name}. Keep the keys of all language packs identical (tests/php/I18nTest.php).
  */
 $languageStrings = array(
+	'LBL_FAVORITES_EMPTY' => 'Aún no tienes favoritos. Abre un módulo y agrégalo con la estrella.',
 	'ModernUI' => 'ModernUI',
 	'LBL_SYSTEM_BUTTON' => 'Menú de la nueva interfaz',
 	'LBL_SYSTEM_TITLE' => 'Nueva interfaz',
@@ -44,6 +45,9 @@ $languageStrings = array(
 	'LBL_LOCALE_de-DE' => 'Deutsch',
 	'LBL_LOCALE_es-MX' => 'Español (México)',
 	'LBL_LOCALE_es-ES' => 'Español (España)',
+	'LBL_COLOR_MODE' => 'Modo de apariencia',
+	'LBL_COLOR_LIGHT' => 'Claro',
+	'LBL_COLOR_DARK' => 'Oscuro',
 	'LBL_DENSITY' => 'Densidad',
 	'LBL_DENSITY_compact' => 'Compacta',
 	'LBL_DENSITY_standard' => 'Estándar',

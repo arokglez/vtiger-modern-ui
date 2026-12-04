@@ -173,7 +173,13 @@ test('cloud geometry, filter disclosure, native filter search/create/edit and sp
   await expect(page.locator('#sidebar-essentials')).toBeHidden()
   expect(await page.locator('.main-container').evaluate((element) => {
     const r = element.getBoundingClientRect()
-    return r.bottom >= innerHeight - 30 && getComputedStyle(element).backgroundColor === 'rgb(239, 240, 242)'
+    const probe = document.createElement('span')
+    probe.style.backgroundColor = 'var(--mu-bg)'
+    element.append(probe)
+    const expected = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return r.bottom >= innerHeight - 30 && expected !== 'rgba(0, 0, 0, 0)'
+      && getComputedStyle(element).backgroundColor === expected
   }), 'cloud page background fills the space below a short list').toBe(true)
   await expect(page.locator('tr.searchRow')).toBeHidden()
   const sizes = await geometry(page)
@@ -586,3 +592,120 @@ test('layout.listSearch (1.1.0): the settings checkbox keeps the column search o
     await patchGlobal(page, { 'layout.listSearch': previous ?? null })
   }
 })
+
+test('quote toolbar and record badge stay stable while the shell is loading', async ({ page }) => {
+  test.skip(!isClean, 'Needs a populated Quotes list')
+  await open(page, 'on', 'index.php?module=Quotes&view=List')
+  const row = page.locator('tr.listViewEntries').first()
+  const href = await row.getAttribute('data-recordurl')
+  if (!href) throw new Error('Missing native Quote detail URL')
+  let resume = (): void => { /* Assigned by the promise constructor. */ }
+  const paused = new Promise<void>(resolve => { resume = resolve })
+  await page.route(/action=Bootstrap/, async route => { await paused; await route.continue() })
+  try {
+    await page.goto(href, { waitUntil: 'domcontentloaded' })
+    const badge = page.locator('.detailview-header .recordImage').first()
+    await expect(badge).toHaveCSS('width', '34px')
+    await page.waitForTimeout(450) // Beyond the recovery deadline for a missing loader.
+    await expect(page.locator('#appnav button[id$="_basicAction_LBL_IMPORT"]')).toBeHidden()
+    await expect(page.locator('#appnavigator .app-navigator')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  } finally {
+    resume()
+  }
+  await waitForShell(page)
+  const split = page.locator('#appnav .mu-list-more')
+  const nativeImport = page.locator('#appnav button[id$="_basicAction_LBL_IMPORT"]')
+  await expect(nativeImport).toBeHidden()
+  await split.click()
+  await expect(nativeImport).toBeFocused()
+  await nativeImport.press('Escape')
+  await expect(split).toBeFocused()
+  await expect(page.locator('.detailview-header .mu-record-open')).toHaveCount(0)
+  const back = page.locator('.detailview-header a.mu-record-back')
+  await expect(back).toHaveAttribute('href', /module=Quotes&view=List/)
+  await back.click()
+  await waitForShell(page)
+  await expect(row).toBeVisible()
+})
+
+test('the first filter keeps its position and gains the active list name', async ({ page }) => {
+  test.skip(!isClean, 'Requires the seeded Quotes toolbar')
+  await open(page, 'on', 'index.php?module=Quotes&view=List')
+  const filter = page.locator('.mu-list-filter')
+  const label = filter.locator('.mu-list-filter-label')
+  const original = await label.innerText()
+  let release = (): void => { /* Replaced when the response gate is constructed. */ }
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route(/action=Bootstrap/, async route => { await gate; await route.continue() })
+  const positions = () => page.locator('.mu-list-filter, #appnav button[id$="_LBL_ADD_RECORD"]').evaluateAll(elements =>
+    elements.filter(e => e.getClientRects().length).map(e => Math.round(e.getBoundingClientRect().left)))
+  let early: number[] = []
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await expect(filter).toBeVisible()
+    await expect(filter).toBeDisabled()
+    await expect(filter.locator('.fa-filter')).toBeVisible()
+    await expect(label).toHaveCount(0)
+    await page.evaluate(() => document.fonts.ready)
+    early = await positions()
+    const width = await filter.evaluate(el => Math.round(el.getBoundingClientRect().width))
+    expect(width).toBe(68)
+    await filter.evaluate(el => { el.setAttribute('data-test-first-filter', 'true') })
+  } finally {
+    release()
+  }
+  await waitForShell(page)
+  await expect(filter).toBeEnabled()
+  await expect(filter).toHaveAttribute('data-test-first-filter', 'true')
+  await expect(label).toHaveText(original)
+  expect(await positions()).toEqual(early)
+  await filter.click()
+  await expect(page.locator('#sidebar-essentials .search-list')).toBeVisible()
+})
+
+
+for (const scale of [100, 125]) {
+  test('cold icon fonts and the stock logo keep the list dimensions at ' + String(scale) + '%', async ({ page }) => {
+    test.skip(!isClean, 'Uses the seeded Quotes list and stock logo')
+    await open(page)
+    const original = await globalScope(page)
+    const personal = (await bootstrap(page))['personal'] as { values: Record<string, unknown> }
+    try {
+      await patchGlobal(page, { 'appearance.font': 'system' })
+      expect((await savePersonal(page, { locale: 'en-US', 'appearance.density': 'comfortable', 'appearance.fontScale': scale })).ok).toBe(true)
+      await open(page, 'on', 'index.php?module=Quotes&view=List')
+      let release = (): void => { /* Replaced by the resource gate. */ }
+      const gate = new Promise<void>(resolve => { release = resolve })
+      await page.route('**/*', async route => {
+        if (['image', 'font'].includes(route.request().resourceType())) await gate
+        await route.continue()
+      })
+      const measures = () => page.evaluate(() => {
+        const image = document.querySelector('.company-logo > img')?.getBoundingClientRect()
+        return {
+          logo: image === undefined ? [] : [image.width, image.height],
+          columns: Array.from(document.querySelectorAll('#listview-table tr.listViewEntries:first-of-type td'))
+            .map(cell => Math.round(cell.getBoundingClientRect().width * 10) / 10),
+        }
+      })
+      let first: Awaited<ReturnType<typeof measures>> | undefined
+      try {
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await expect(page.locator('#listview-table tr.listViewEntries').first()).toBeVisible()
+        first = await measures()
+        expect(first.logo).toEqual([150, 40])
+        expect(first.columns.length).toBeGreaterThan(3)
+      } finally { release() }
+      await waitForShell(page)
+      await page.evaluate(() => document.fonts.ready)
+      await page.waitForLoadState('networkidle')
+      expect(await measures()).toEqual(first)
+    } finally {
+      await saveGlobal(page, original.values)
+      await clearPersonal(page)
+      if (Object.keys(personal.values).length > 0) {
+        expect((await savePersonal(page, personal.values)).ok).toBe(true)
+      }
+    }
+  })
+}
